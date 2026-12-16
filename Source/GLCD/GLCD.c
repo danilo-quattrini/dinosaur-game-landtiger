@@ -505,10 +505,10 @@ void LCD_SetPoint(uint16_t Xpos,uint16_t Ypos,uint16_t point)
 /******************************************************************************
 * Function Name  : LCD_DrawLine
 * Description    : Bresenham's line algorithm
-* Input          : - x1: A点行座标
-*                  - y1: A点列座标 
-*				   - x2: B点行座标
-*				   - y2: B点列座标 
+* Input          : - x1: Start Point
+*                  - y1: Start Point
+*				   - x2: End Point
+*				   - y2: End Point 
 *				   - color: 线颜色
 * Output         : None
 * Return         : None

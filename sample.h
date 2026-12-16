@@ -1,4 +1,10 @@
 #include <stdio.h>
 #include "RIT/RIT.h"
 #include "led/led.h"
+#include "LPC17xx.h"
+#include "GLCD/GLCD.h" 
+#include "GLCD/GameComponents.h"
+#include "TouchPanel/TouchPanel.h"
 #include "timer/timer.h"
+#include "adc/adc.h"
+#include "game_func/game.h"

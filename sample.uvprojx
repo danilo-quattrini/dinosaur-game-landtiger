@@ -540,6 +540,16 @@
               <FileType>5</FileType>
               <FilePath>.\Source\GLCD\HzLib.h</FilePath>
             </File>
+            <File>
+              <FileName>GameComponents.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\GameComponents.c</FilePath>
+            </File>
+            <File>
+              <FileName>GameComponents.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\GameComponents.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -740,6 +750,21 @@
               <FileName>lib_adc.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Source\adc\lib_adc.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>game_func</GroupName>
+          <Files>
+            <File>
+              <FileName>game.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\game.h</FilePath>
+            </File>
+            <File>
+              <FileName>game.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\game.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -1082,7 +1107,7 @@
               <MiscControls></MiscControls>
               <Define>SIMULATOR</Define>
               <Undefine></Undefine>
-              <IncludePath>.\Source;.\Source\CMSIS_core;.\Source\GLCD;.\Source\timer;.\Source\button_EXINT;.\Source\TouchPanel;.\Source\led;.\Source\RIT</IncludePath>
+              <IncludePath>.\Source;.\Source\CMSIS_core;.\Source\GLCD;.\Source\timer;.\Source\button_EXINT;.\Source\TouchPanel;.\Source\led;.\Source\RIT;.\Source\game_func;.\Source\game_func</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -1230,6 +1255,16 @@
               <FileName>HzLib.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Source\GLCD\HzLib.h</FilePath>
+            </File>
+            <File>
+              <FileName>GameComponents.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\GameComponents.c</FilePath>
+            </File>
+            <File>
+              <FileName>GameComponents.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\GameComponents.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -1431,6 +1466,21 @@
               <FileName>lib_adc.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Source\adc\lib_adc.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>game_func</GroupName>
+          <Files>
+            <File>
+              <FileName>game.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\game.h</FilePath>
+            </File>
+            <File>
+              <FileName>game.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\game.c</FilePath>
             </File>
           </Files>
         </Group>
