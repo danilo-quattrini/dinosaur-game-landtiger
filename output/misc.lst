@@ -1,0 +1,87 @@
+
+
+
+ARM Macro Assembler    Page 1 
+
+
+    1 00000000         ; ===========================================
+    2 00000000         ; ========= MISCELLANEOUS FUNCTIONS =========
+    3 00000000         ; ===========================================
+    4 00000000         
+    5 00000000                 AREA             misc_utils, CODE, READONLY
+    6 00000000                 THUMB
+    7 00000000                 PRESERVE8
+    8 00000000         
+    9 00000000         ; ==============================================
+   10 00000000         ; = EXPORTED FUNCTIONS
+   11 00000000         ; ==============================================
+   12 00000000                 EXPORT           call_svc
+   13 00000000         
+   14 00000000         
+   15 00000000         ; ====================
+   16 00000000         ; = CALL SUPERVISOR  =
+   17 00000000         ; ====================
+   18 00000000         ; Triggers an SVC (Supervisor Call) exception with immed
+                       iate value 0x15.
+   19 00000000         ; This is typically used to enter supervisor/handler mod
+                       e for testing
+   20 00000000         ; or to demonstrate exception handling.
+   21 00000000         ;
+   22 00000000         ; Parameters:
+   23 00000000         ;   None (this function uses no input parameters)
+   24 00000000         ;
+   25 00000000         ; Returns:
+   26 00000000         ;   Does not return normally (SVC switches processor mod
+                       e).
+   27 00000000         ;   The SVC handler is responsible for returning to the 
+                       caller if needed.
+   28 00000000         call_svc
+                               FUNCTION
+   29 00000000 E92D 4DF0       STMFD            sp!, {r4-r8, r10-r11, lr}
+   30 00000004         
+   31 00000004 4668            MOV              r0, r13     ; Pass current SP (
+                                                            PSP) to SVC handler
+                                                             via R0
+   32 00000006 DF15            SVC              #0x15       ; Trigger SVC excep
+                                                            tion with immediate
+                                                             0x15
+   33 00000008         
+   34 00000008         ; Note: After SVC, execution continues in the SVC handle
+                       r.
+   35 00000008         ; If the handler returns properly, this function will co
+                       ntinue here.
+   36 00000008         
+   37 00000008 E8BD 8DF0       LDMFD            sp!, {r4-r8, r10-r11, pc}
+   38 0000000C                 ENDFUNC
+   39 0000000C         
+   40 0000000C                 END
+Command Line: --debug --xref --diag_suppress=9931,A1950W --cpu=Cortex-M3 --depe
+nd=.\output\misc.d -o.\output\misc.o -I.\RTE\_SW_Debug -IC:\Keil_v5\ARM\PACK\AR
+M\CMSIS\6.1.0\CMSIS\Core\Include -IC:\Keil_v5\ARM\PACK\Keil\LPC1700_DFP\2.7.1\D
+evice\Include --predefine="__EVAL SETA 1" --predefine="__UVISION_VERSION SETA 5
+40" --predefine="LPC175x_6x SETA 1" --predefine="_RTE_ SETA 1" --list=.\output\
+misc.lst misc.s
+
+
+
+ARM Macro Assembler    Page 1 Alphabetic symbol ordering
+Relocatable symbols
+
+call_svc 00000000
+
+Symbol: call_svc
+   Definitions
+      At line 28 in file misc.s
+   Uses
+      At line 12 in file misc.s
+Comment: call_svc used once
+misc_utils 00000000
+
+Symbol: misc_utils
+   Definitions
+      At line 5 in file misc.s
+   Uses
+      None
+Comment: misc_utils unused
+2 symbols
+336 symbols in table

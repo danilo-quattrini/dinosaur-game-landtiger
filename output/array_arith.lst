@@ -1,0 +1,1185 @@
+
+
+
+ARM Macro Assembler    Page 1 
+
+
+    1 00000000         ; =================================================
+    2 00000000         ; ========= ARRAY FUNCTIONS - ARITHMETIC  =========
+    3 00000000         ; =================================================
+    4 00000000         
+    5 00000000                 AREA             array_utils, CODE, READONLY
+    6 00000000                 THUMB
+    7 00000000                 PRESERVE8
+    8 00000000         
+    9 00000000         ; ==============================================
+   10 00000000         ; = EXPORTED FUNCTIONS (for use in C)
+   11 00000000         ; ==============================================
+   12 00000000                 EXPORT           Array_GetSum
+   13 00000000                 EXPORT           Array_GetAverage
+   14 00000000                 EXPORT           Array_CountAboveAverage_Byte
+   15 00000000                 EXPORT           Array_GetMax
+   16 00000000                 EXPORT           Array_Get2ndMax
+   17 00000000                 EXPORT           Array_GetMin
+   18 00000000                 EXPORT           Array_CheckStrictlyMonotonicInc
+reasing
+   19 00000000                 EXPORT           Array_CheckStrictlyMonotonicDec
+reasing
+   20 00000000                 EXPORT           Array_CheckMonotonicNonIncreasi
+ng
+   21 00000000                 EXPORT           Array_CheckMonotonicNonDecreasi
+ng
+   22 00000000                 EXPORT           Array_CompactByteArrayIntoLittl
+eEndianWords
+   23 00000000         
+   24 00000000         
+   25 00000000         ; ====================
+   26 00000000         ; = GET SUM OF ARRAY =
+   27 00000000         ; ====================
+   28 00000000         ; Sums all elements of a 32-bit integer array.
+   29 00000000         ;
+   30 00000000         ; Parameters:
+   31 00000000         ;   R0 = pointer to the start of the array
+   32 00000000         ;   R1 = number of elements in the array (N)
+   33 00000000         ;
+   34 00000000         ; Returns:
+   35 00000000         ;   R0 = sum of all elements
+   36 00000000         Array_GetSum
+                               FUNCTION
+   37 00000000 E92D 4DF0       STMFD            sp!, {r4-r8, r10-r11, lr}
+   38 00000004         
+   39 00000004 F04F 0500       MOV              R5, #0      ; Sum = 0
+   40 00000008 2900            CMP              R1, #0
+   41 0000000A DD04            BLE              exit_sum_loop
+   42 0000000C         
+   43 0000000C         sum_loop
+   44 0000000C F850 4B04       LDR              R4, [R0], #4
+   45 00000010 4425            ADD              R5, R5, R4
+   46 00000012 1E49            SUBS             R1, R1, #1
+   47 00000014 DCFA            BGT              sum_loop
+   48 00000016         
+   49 00000016         exit_sum_loop
+   50 00000016 4628            MOV              R0, R5
+   51 00000018 E8BD 8DF0       LDMFD            sp!, {r4-r8, r10-r11, pc}
+   52 0000001C                 ENDFUNC
+   53 0000001C         
+
+
+
+ARM Macro Assembler    Page 2 
+
+
+   54 0000001C         
+   55 0000001C         ; =========================
+   56 0000001C         ; = GET AVERAGE OF ARRAY =
+   57 0000001C         ; =========================
+   58 0000001C         ; Computes the average (integer division) of a 32-bit in
+                       teger array.
+   59 0000001C         ;
+   60 0000001C         ; Parameters:
+   61 0000001C         ;   R0 = pointer to the start of the array
+   62 0000001C         ;   R1 = number of elements in the array (N)
+   63 0000001C         ;
+   64 0000001C         ; Returns:
+   65 0000001C         ;   R0 = average of the array elements (SUM / N)
+   66 0000001C         Array_GetAverage
+                               FUNCTION
+   67 0000001C E92D 4DF0       STMFD            sp!, {r4-r8, r10-r11, lr}
+   68 00000020         
+   69 00000020 460E            MOV              R6, R1      ; Save original N
+   70 00000022 F04F 0500       MOV              R5, #0      ; Sum = 0
+   71 00000026 2900            CMP              R1, #0
+   72 00000028 DD04            BLE              exit_avg_loop
+   73 0000002A         
+   74 0000002A         avg_loop
+   75 0000002A F850 4B04       LDR              R4, [R0], #4
+   76 0000002E 4425            ADD              R5, R5, R4
+   77 00000030 1E49            SUBS             R1, R1, #1
+   78 00000032 DCFA            BGT              avg_loop
+   79 00000034         
+   80 00000034         exit_avg_loop
+   81 00000034 2E00            CMP              R6, #0
+   82 00000036 BFD4 2000       MOVLE            R0, #0
+   83 0000003A FB95 F0F6       SDIVGT           R0, R5, R6
+   84 0000003E E8BD 8DF0       LDMFD            sp!, {r4-r8, r10-r11, pc}
+   85 00000042                 ENDFUNC
+   86 00000042         
+   87 00000042         
+   88 00000042         ; =======================================
+   89 00000042         ; = COUNT HOW MANY VALUES ABOVE AVERAGE =
+   90 00000042         ; =======================================
+   91 00000042         ; Counts how many elements in an unsigned char array are
+                        strictly greater than the average.
+   92 00000042         ;
+   93 00000042         ; Parameters:
+   94 00000042         ;   R0 = pointer to the array (unsigned char[])
+   95 00000042         ;   R1 = number of elements in the array (N)
+   96 00000042         ;
+   97 00000042         ; Returns:
+   98 00000042         ;   R0 = number of elements strictly greater than the av
+                       erage
+   99 00000042         Array_CountAboveAverage_Byte
+                               FUNCTION
+  100 00000042 E92D 4DF0       STMFD            sp!, {r4-r8, r10-r11, lr}
+  101 00000046         
+  102 00000046 4604            MOV              r4, r0      ; Save array base
+  103 00000048 460D            MOV              r5, r1      ; Save N
+  104 0000004A F04F 0600       MOV              r6, #0      ; sum = 0
+  105 0000004E F04F 0700       MOV              r7, #0      ; i = 0
+  106 00000052         
+  107 00000052 2900            CMP              r1, #0
+
+
+
+ARM Macro Assembler    Page 3 
+
+
+  108 00000054 DD17            BLE              exit_count_avg
+  109 00000056         
+  110 00000056         sum_loop_ca
+  111 00000056 F814 8007       LDRB             r8, [r4, r7]
+  112 0000005A 4446            ADD              r6, r6, r8
+  113 0000005C F107 0701       ADD              r7, r7, #1
+  114 00000060 42AF            CMP              r7, r5
+  115 00000062 DBF8            BLT              sum_loop_ca
+  116 00000064         
+  117 00000064 FBB6 F8F5       UDIV             r8, r6, r5  ; avg = sum / N
+  118 00000068         
+  119 00000068 F04F 0600       MOV              r6, #0      ; counter
+  120 0000006C F04F 0700       MOV              r7, #0      ; i = 0
+  121 00000070         
+  122 00000070         count_loop
+  123 00000070 F814 9007       LDRB             r9, [r4, r7]
+  124 00000074 45C1            CMP              r9, r8
+  125 00000076 BFC8 1C76       ADDGT            r6, r6, #1
+  126 0000007A F107 0701       ADD              r7, r7, #1
+  127 0000007E 42AF            CMP              r7, r5
+  128 00000080 DBF6            BLT              count_loop
+  129 00000082         
+  130 00000082 4630            MOV              r0, r6
+  131 00000084 E001            B                exit_count_avg_byte
+  132 00000086         
+  133 00000086         exit_count_avg
+  134 00000086 F04F 0000       MOV              r0, #0
+  135 0000008A         exit_count_avg_byte
+  136 0000008A E8BD 8DF0       LDMFD            sp!, {r4-r8, r10-r11, pc}
+  137 0000008E                 ENDFUNC
+  138 0000008E         
+  139 0000008E         
+  140 0000008E         ; ==============================
+  141 0000008E         ; = GET MAX OF ARRAY AND INDEX =
+  142 0000008E         ; ==============================
+  143 0000008E         ; Finds the maximum value in a 32-bit integer array and 
+                       its index.
+  144 0000008E         ;
+  145 0000008E         ; Parameters:
+  146 0000008E         ;   R0 = pointer to the array
+  147 0000008E         ;   R1 = number of elements in the array (N)
+  148 0000008E         ;
+  149 0000008E         ; Returns:
+  150 0000008E         ;   R0 = maximum value found
+  151 0000008E         ;   R1 = index of the maximum value
+  152 0000008E         Array_GetMax
+                               FUNCTION
+  153 0000008E E92D 4DF0       STMFD            sp!, {r4-r8, r10-r11, lr}
+  154 00000092         
+  155 00000092 F850 6B04       LDR              R6, [R0], #4
+  156 00000096 1E49            SUBS             R1, R1, #1
+  157 00000098 F04F 0500       MOV              R5, #0
+  158 0000009C F04F 0701       MOV              R7, #1
+  159 000000A0 DD09            BLE              exitMax
+  160 000000A2         
+  161 000000A2         loopMax
+  162 000000A2 F850 4B04       LDR              R4, [R0], #4
+  163 000000A6 42B4            CMP              R4, R6
+  164 000000A8 BFC4 4626       MOVGT            R6, R4
+
+
+
+ARM Macro Assembler    Page 4 
+
+
+  165 000000AC 463D            MOVGT            R5, R7
+  166 000000AE F107 0701       ADD              R7, R7, #1
+  167 000000B2 1E49            SUBS             R1, R1, #1
+  168 000000B4 DCF5            BGT              loopMax
+  169 000000B6         
+  170 000000B6         exitMax
+  171 000000B6 4630            MOV              R0, R6
+  172 000000B8 4629            MOV              R1, R5
+  173 000000BA E8BD 8DF0       LDMFD            sp!, {r4-r8, r10-r11, pc}
+  174 000000BE                 ENDFUNC
+  175 000000BE         
+  176 000000BE         
+  177 000000BE         ; ==================================
+  178 000000BE         ; = GET 2ND MAX IN ARRAY AND INDEX =
+  179 000000BE         ; ==================================
+  180 000000BE         ; Finds the second maximum value (below a given upper li
+                       mit) and its index.
+  181 000000BE         ;
+  182 000000BE         ; Parameters:
+  183 000000BE         ;   R0 = pointer to the array
+  184 000000BE         ;   R1 = number of elements in the array (N)
+  185 000000BE         ;   R2 = upper limit (values >= this are ignored)
+  186 000000BE         ;
+  187 000000BE         ; Returns:
+  188 000000BE         ;   R0 = second maximum value
+  189 000000BE         ;   R1 = index of the second maximum
+  190 000000BE         Array_Get2ndMax
+                               FUNCTION
+  191 000000BE E92D 4DF0       STMFD            sp!, {r4-r8, r10-r11, lr}
+  192 000000C2         
+  193 000000C2 F04F 36FF       MOV              R6, #-1
+  194 000000C6 F04F 0700       MOV              R7, #0
+  195 000000CA         
+  196 000000CA         loopSecondMax
+  197 000000CA F850 4B04       LDR              R4, [R0], #4
+  198 000000CE 4294            CMP              R4, R2
+  199 000000D0 DA03            BGE              incr
+  200 000000D2 42B4            CMP              R4, R6
+  201 000000D4 BFC4 4626       MOVGT            R6, R4
+  202 000000D8 463D            MOVGT            R5, R7
+  203 000000DA         incr
+  204 000000DA F107 0701       ADD              R7, R7, #1
+  205 000000DE 1E49            SUBS             R1, R1, #1
+  206 000000E0 DCF3            BGT              loopSecondMax
+  207 000000E2         
+  208 000000E2         exitSecondMax
+  209 000000E2 4630            MOV              R0, R6
+  210 000000E4 4629            MOV              R1, R5
+  211 000000E6 E8BD 8DF0       LDMFD            sp!, {r4-r8, r10-r11, pc}
+  212 000000EA                 ENDFUNC
+  213 000000EA         
+  214 000000EA         
+  215 000000EA         ; ==============================
+  216 000000EA         ; = GET MIN OF ARRAY AND INDEX =
+  217 000000EA         ; ==============================
+  218 000000EA         ; Finds the minimum value in a 32-bit integer array and 
+                       its index.
+  219 000000EA         ;
+  220 000000EA         ; Parameters:
+
+
+
+ARM Macro Assembler    Page 5 
+
+
+  221 000000EA         ;   R0 = pointer to the array
+  222 000000EA         ;   R1 = number of elements in the array (N)
+  223 000000EA         ;
+  224 000000EA         ; Returns:
+  225 000000EA         ;   R0 = minimum value found
+  226 000000EA         ;   R1 = index of the minimum value
+  227 000000EA         Array_GetMin
+                               FUNCTION
+  228 000000EA E92D 4DF0       STMFD            sp!, {r4-r8, r10-r11, lr}
+  229 000000EE         
+  230 000000EE F850 6B04       LDR              R6, [R0], #4
+  231 000000F2 F04F 0500       MOV              R5, #0
+  232 000000F6 F04F 0701       MOV              R7, #1
+  233 000000FA 1E49            SUBS             R1, R1, #1
+  234 000000FC DD09            BLE              exitMin
+  235 000000FE         
+  236 000000FE         loopMin
+  237 000000FE F850 4B04       LDR              R4, [R0], #4
+  238 00000102 42B4            CMP              R4, R6
+  239 00000104 BFBC 4626       MOVLT            R6, R4
+  240 00000108 463D            MOVLT            R5, R7
+  241 0000010A F107 0701       ADD              R7, R7, #1
+  242 0000010E 1E49            SUBS             R1, R1, #1
+  243 00000110 DCF5            BGT              loopMin
+  244 00000112         
+  245 00000112         exitMin
+  246 00000112 4630            MOV              R0, R6
+  247 00000114 4629            MOV              R1, R5
+  248 00000116 E8BD 8DF0       LDMFD            sp!, {r4-r8, r10-r11, pc}
+  249 0000011A                 ENDFUNC
+  250 0000011A         
+  251 0000011A         
+  252 0000011A         ; ==============================================
+  253 0000011A         ; = IS ARRAY STRICTLY MONOTONIC INCREASING?    =
+  254 0000011A         ; ==============================================
+  255 0000011A         ; Checks if the array is strictly increasing (each eleme
+                       nt > previous).
+  256 0000011A         ;
+  257 0000011A         ; Parameters:
+  258 0000011A         ;   R0 = pointer to the array
+  259 0000011A         ;   R1 = number of elements in the array (N)
+  260 0000011A         ;
+  261 0000011A         ; Returns:
+  262 0000011A         ;   R0 = 1 if strictly increasing
+  263 0000011A         ;        0 otherwise
+  264 0000011A         Array_CheckStrictlyMonotonicIncreasing
+                               FUNCTION
+  265 0000011A E92D 4DF0       STMFD            sp!, {r4-r8, r10-r11, lr}
+  266 0000011E         
+  267 0000011E 2902            CMP              r1, #2
+  268 00000120 DB0B            BLT              strict_inc_true
+  269 00000122         
+  270 00000122 F850 4B04       LDR              r4, [r0], #4
+  271 00000126 1E49            SUBS             r1, r1, #1
+  272 00000128         
+  273 00000128         strict_inc_loop
+  274 00000128 F850 5B04       LDR              r5, [r0], #4
+  275 0000012C 42AC            CMP              r4, r5
+  276 0000012E BFA8 2000       MOVGE            r0, #0
+
+
+
+ARM Macro Assembler    Page 6 
+
+
+  277 00000132 DA04            BGE              strict_inc_exit
+  278 00000134 462C            MOV              r4, r5
+  279 00000136 1E49            SUBS             r1, r1, #1
+  280 00000138 DCF6            BGT              strict_inc_loop
+  281 0000013A         
+  282 0000013A         strict_inc_true
+  283 0000013A F04F 0001       MOV              r0, #1
+  284 0000013E         strict_inc_exit
+  285 0000013E E8BD 8DF0       LDMFD            sp!, {r4-r8, r10-r11, pc}
+  286 00000142                 ENDFUNC
+  287 00000142         
+  288 00000142         
+  289 00000142         ; ==============================================
+  290 00000142         ; = IS ARRAY STRICTLY MONOTONIC DECREASING?    =
+  291 00000142         ; ==============================================
+  292 00000142         ; Checks if the array is strictly decreasing (each eleme
+                       nt < previous).
+  293 00000142         ;
+  294 00000142         ; Parameters:
+  295 00000142         ;   R0 = pointer to the array
+  296 00000142         ;   R1 = number of elements in the array (N)
+  297 00000142         ;
+  298 00000142         ; Returns:
+  299 00000142         ;   R0 = 1 if strictly decreasing
+  300 00000142         ;        0 otherwise
+  301 00000142         Array_CheckStrictlyMonotonicDecreasing
+                               FUNCTION
+  302 00000142 E92D 4DF0       STMFD            sp!, {r4-r8, r10-r11, lr}
+  303 00000146         
+  304 00000146 2902            CMP              r1, #2
+  305 00000148 DB0B            BLT              strict_dec_true
+  306 0000014A         
+  307 0000014A F850 4B04       LDR              r4, [r0], #4
+  308 0000014E 1E49            SUBS             r1, r1, #1
+  309 00000150         
+  310 00000150         strict_dec_loop
+  311 00000150 F850 5B04       LDR              r5, [r0], #4
+  312 00000154 42AC            CMP              r4, r5
+  313 00000156 BFD8 2000       MOVLE            r0, #0
+  314 0000015A DD04            BLE              strict_dec_exit
+  315 0000015C 462C            MOV              r4, r5
+  316 0000015E 1E49            SUBS             r1, r1, #1
+  317 00000160 DCF6            BGT              strict_dec_loop
+  318 00000162         
+  319 00000162         strict_dec_true
+  320 00000162 F04F 0001       MOV              r0, #1
+  321 00000166         strict_dec_exit
+  322 00000166 E8BD 8DF0       LDMFD            sp!, {r4-r8, r10-r11, pc}
+  323 0000016A                 ENDFUNC
+  324 0000016A         
+  325 0000016A         
+  326 0000016A         ; ===============================================
+  327 0000016A         ; = IS ARRAY NON-INCREASING (LOOSE DECREASING)? =
+  328 0000016A         ; ===============================================
+  329 0000016A         ; Checks if the array is non-increasing (each element <=
+                        previous).
+  330 0000016A         ;
+  331 0000016A         ; Parameters:
+  332 0000016A         ;   R0 = pointer to the array
+
+
+
+ARM Macro Assembler    Page 7 
+
+
+  333 0000016A         ;   R1 = number of elements in the array (N)
+  334 0000016A         ;
+  335 0000016A         ; Returns:
+  336 0000016A         ;   R0 = 1 if non-increasing (loose decreasing)
+  337 0000016A         ;        0 otherwise
+  338 0000016A         Array_CheckMonotonicNonIncreasing
+                               FUNCTION
+  339 0000016A E92D 4DF0       STMFD            sp!, {r4-r8, r10-r11, lr}
+  340 0000016E         
+  341 0000016E 2902            CMP              r1, #2
+  342 00000170 DB0B            BLT              non_inc_true
+  343 00000172         
+  344 00000172 F850 4B04       LDR              r4, [r0], #4
+  345 00000176 1E49            SUBS             r1, r1, #1
+  346 00000178         
+  347 00000178         non_inc_loop
+  348 00000178 F850 5B04       LDR              r5, [r0], #4
+  349 0000017C 42AC            CMP              r4, r5
+  350 0000017E BFB8 2000       MOVLT            r0, #0
+  351 00000182 DB04            BLT              non_inc_exit
+  352 00000184 462C            MOV              r4, r5
+  353 00000186 1E49            SUBS             r1, r1, #1
+  354 00000188 DCF6            BGT              non_inc_loop
+  355 0000018A         
+  356 0000018A         non_inc_true
+  357 0000018A F04F 0001       MOV              r0, #1
+  358 0000018E         non_inc_exit
+  359 0000018E E8BD 8DF0       LDMFD            sp!, {r4-r8, r10-r11, pc}
+  360 00000192                 ENDFUNC
+  361 00000192         
+  362 00000192         
+  363 00000192         ; ===============================================
+  364 00000192         ; = IS ARRAY NON-DECREASING (LOOSE INCREASING)? =
+  365 00000192         ; ===============================================
+  366 00000192         ; Checks if the array is non-decreasing (each element >=
+                        previous).
+  367 00000192         ;
+  368 00000192         ; Parameters:
+  369 00000192         ;   R0 = pointer to the array
+  370 00000192         ;   R1 = number of elements in the array (N)
+  371 00000192         ;
+  372 00000192         ; Returns:
+  373 00000192         ;   R0 = 1 if non-decreasing (loose increasing)
+  374 00000192         ;        0 otherwise
+  375 00000192         Array_CheckMonotonicNonDecreasing
+                               FUNCTION
+  376 00000192 E92D 4DF0       STMFD            sp!, {r4-r8, r10-r11, lr}
+  377 00000196         
+  378 00000196 2902            CMP              r1, #2
+  379 00000198 DB0B            BLT              non_dec_true
+  380 0000019A         
+  381 0000019A F850 4B04       LDR              r4, [r0], #4
+  382 0000019E 1E49            SUBS             r1, r1, #1
+  383 000001A0         
+  384 000001A0         non_dec_loop
+  385 000001A0 F850 5B04       LDR              r5, [r0], #4
+  386 000001A4 42AC            CMP              r4, r5
+  387 000001A6 BFC8 2000       MOVGT            r0, #0
+  388 000001AA DC04            BGT              non_dec_exit
+
+
+
+ARM Macro Assembler    Page 8 
+
+
+  389 000001AC 462C            MOV              r4, r5
+  390 000001AE 1E49            SUBS             r1, r1, #1
+  391 000001B0 DCF6            BGT              non_dec_loop
+  392 000001B2         
+  393 000001B2         non_dec_true
+  394 000001B2 F04F 0001       MOV              r0, #1
+  395 000001B6         non_dec_exit
+  396 000001B6 E8BD 8DF0       LDMFD            sp!, {r4-r8, r10-r11, pc}
+  397 000001BA                 ENDFUNC
+  398 000001BA         
+  399 000001BA         ; ========================================
+  400 000001BA         ; = DUTY CYCLE (rescaled 0..127)         =
+  401 000001BA         ; ========================================
+  402 000001BA         ; unsigned char duty_cycle(
+  403 000001BA         ;     R0 = unsigned int  *tempi_variazioni  (array point
+                       er)
+  404 000001BA         ;     R1 = unsigned int   numero_variazioni (number of e
+                       lements)
+  405 000001BA         ;     R2 = unsigned char  valore_iniziale
+  406 000001BA         ;     R3 = unsigned int   tempo_totale)
+  407 000001BA         ; Returns: R0 = (time_at_1 * 127) / tempo_totale
+  408 000001BA                 EXPORT           duty_cycle
+  409 000001BA         duty_cycle
+                               FUNCTION
+  410 000001BA E92D 4DF0       STMFD            sp!, {r4-r8, r10-r11, lr}
+  411 000001BE         
+  412 000001BE 2B00            CMP              r3, #0      ; guard: tempo_tota
+                                                            le == 0 ?
+  413 000001C0 D01F            BEQ              ret_zero    ; avoid divide-by-z
+                                                            ero
+  414 000001C2         
+  415 000001C2 F04F 0400       MOV              r4, #0      ; r4 = t_high  = 0
+  416 000001C6 F04F 0500       MOV              r5, #0      ; r5 = prev    = 0
+  417 000001CA F002 0601       AND              r6, r2, #1  ; r6 = cur     = va
+                                                            lore_iniziale & 1
+  418 000001CE         
+  419 000001CE 2900            CMP              r1, #0      ; no variations? ju
+                                                            mp to last segment
+  420 000001D0 D00B            BEQ              last_segment
+  421 000001D2         
+  422 000001D2         loop
+  423 000001D2 F850 8B04       LDR              r8, [r0], #4 ; r8 = t = *p++   
+                                                            (load, then advance
+                                                             pointer)
+  424 000001D6 2E00            CMP              r6, #0      ; is current level 
+                                                            1 ?
+  425 000001D8 D002            BEQ              skip_add
+  426 000001DA EBA8 0705       SUB              r7, r8, r5  ; r7 = t - prev  (s
+                                                            egment duration)
+  427 000001DE 443C            ADD              r4, r4, r7  ; t_high += duratio
+                                                            n
+  428 000001E0         skip_add
+  429 000001E0 4645            MOV              r5, r8      ; prev = t
+  430 000001E2 F086 0601       EOR              r6, r6, #1  ; cur ^= 1  (toggle
+                                                             level)
+  431 000001E6 1E49            SUBS             r1, r1, #1  ; numero_variazioni
+                                                            --
+  432 000001E8 D1F3            BNE              loop
+  433 000001EA         
+
+
+
+ARM Macro Assembler    Page 9 
+
+
+  434 000001EA         last_segment
+  435 000001EA 2E00            CMP              r6, #0      ; final level == 1 
+                                                            ?
+  436 000001EC D002            BEQ              compute
+  437 000001EE EBA3 0705       SUB              r7, r3, r5  ; tempo_totale - pr
+                                                            ev
+  438 000001F2 443C            ADD              r4, r4, r7  ; add final segment
+                                                            
+  439 000001F4         
+  440 000001F4         compute
+  441 000001F4 F04F 007F       MOV              r0, #127
+  442 000001F8 FB04 F400       MUL              r4, r4, r0  ; r4 = t_high * 127
+                                                            
+  443 000001FC FBB4 F0F3       UDIV             r0, r4, r3  ; r0 = (t_high * 12
+                                                            7) / tempo_totale
+  444 00000200 E001            B                done
+  445 00000202         
+  446 00000202         ret_zero
+  447 00000202 F04F 0000       MOV              r0, #0
+  448 00000206         
+  449 00000206         done
+  450 00000206 E8BD 8DF0       LDMFD            sp!, {r4-r8, r10-r11, pc}
+  451 0000020A                 ENDFUNC
+  452 0000020A         
+  453 0000020A         
+  454 0000020A         
+  455 0000020A         ; ======================================================
+                       ===============
+  456 0000020A         ; = Array_CompactByteArrayIntoLittleEndianWords         
+                                                                     =
+  457 0000020A         ; ======================================================
+                       ===============
+  458 0000020A         ; Packs the bytes of VETT into 32-bit words of VETT_c (l
+                       ittle endian),
+  459 0000020A         ; computes the 32-bit signed sum of VETT, and reports ov
+                       erflow via flag.
+  460 0000020A         ;
+  461 0000020A         ; For each output word:  VETT_c[i] = VETT[4i] | VETT[4i+
+                       1]<<8
+  462 0000020A         ;                                  | VETT[4i+2]<<16 | VE
+                       TT[4i+3]<<24
+  463 0000020A         ; If dim is not a multiple of 4, the leftover byte slots
+                        of the last
+  464 0000020A         ; word are padded with 0xFF (padding bytes do NOT contri
+                       bute to the sum).
+  465 0000020A         ;
+  466 0000020A         ; Parameters:
+  467 0000020A         ;   R0 = VETT      (int8_t  *) input byte array
+  468 0000020A         ;   R1 = VETT_c    (uint32_t*) output word array (must h
+                       old ceil(dim/4) words)
+  469 0000020A         ;   R2 = dim       (uint32_t)  number of bytes in VETT
+  470 0000020A         ;   R3 = flag      (uint8_t *) <- 0 if no overflow, 0xFF
+                        (-1) on overflow
+  471 0000020A         ;
+  472 0000020A         ; Returns:
+  473 0000020A         ;   R0 = 32-bit signed sum of the values of VETT
+  474 0000020A         ;
+  475 0000020A         ; Register usage:
+  476 0000020A         ;   r5  = running sum            r6  = sticky overflow f
+
+
+
+ARM Macro Assembler    Page 10 
+
+
+                       lag (0/1)
+  477 0000020A         ;   r7  = remaining word count   r8  = current word accu
+                       mulator
+  478 0000020A         ;   r9  = global byte index      r10 = VETT source point
+                       er
+  479 0000020A         ;   r11 = VETT_c dest pointer    r4  = byte shift amount
+                        (0/8/16/24)
+  480 0000020A         ;   r12 = scratch (loaded byte)
+  481 0000020A         Array_CompactByteArrayIntoLittleEndianWords
+                               FUNCTION
+  482 0000020A E92D 4FF0       STMFD            sp!, {r4-r11, lr} ; Save callee
+                                                            -saved registers
+  483 0000020E         
+  484 0000020E 4682            MOV              r10, r0     ; src = VETT
+  485 00000210 468B            MOV              r11, r1     ; dst = VETT_c
+  486 00000212 F04F 0500       MOV              r5,  #0     ; sum = 0
+  487 00000216 F04F 0600       MOV              r6,  #0     ; overflow flag = 0
+                                                            
+  488 0000021A F04F 0900       MOV              r9,  #0     ; idx = 0
+  489 0000021E         
+  490 0000021E         ; --- Early exit if array is empty ---
+  491 0000021E 2A00            CMP              r2, #0
+  492 00000220 DD23            BLE              write_flag  ; dim <= 0 -> sum =
+                                                             0, flag = 0
+  493 00000222         
+  494 00000222         ; word count = ceil(dim / 4) = (dim + 3) >> 2
+  495 00000222 F102 0703       ADD              r7, r2, #3
+  496 00000226 EA4F 0797       LSR              r7, r7, #2
+  497 0000022A         
+  498 0000022A         word_loop
+  499 0000022A F04F 0800       MOV              r8, #0      ; word accumulator 
+                                                            = 0
+  500 0000022E F04F 0400       MOV              r4, #0      ; shift amount = 0 
+                                                            (byte position 0)
+  501 00000232         
+  502 00000232         byte_loop
+  503 00000232 4591            CMP              r9, r2      ; idx < dim ?
+  504 00000234 DA09            BGE              pad_byte
+  505 00000236         
+  506 00000236         ; --- real element: load signed, accumulate, then pack r
+                       aw byte ---
+  507 00000236 F91A CB01       LDRSB            r12, [r10], #1 ; sign-extended 
+                                                            load, advance src
+  508 0000023A EB15 050C       ADDS             r5, r5, r12 ; sum += value (upd
+                                                            ates flags)
+  509 0000023E D701            BVC              no_overflow ; V clear -> no sig
+                                                            ned overflow
+  510 00000240 F04F 0601       MOV              r6, #1      ; sticky overflow =
+                                                             1
+  511 00000244         no_overflow
+  512 00000244 F00C 0CFF       AND              r12, r12, #0xFF ; keep only the
+                                                             raw 8 bits for pac
+                                                            king
+  513 00000248 E001            B                pack_byte
+  514 0000024A         
+  515 0000024A         pad_byte
+  516 0000024A F04F 0CFF       MOV              r12, #0xFF  ; padding byte (not
+                                                             summed)
+  517 0000024E         
+
+
+
+ARM Macro Assembler    Page 11 
+
+
+  518 0000024E         pack_byte
+  519 0000024E FA0C FC04       LSL              r12, r12, r4 ; move byte to its
+                                                             position
+  520 00000252 EA48 080C       ORR              r8, r8, r12 ; merge into the wo
+                                                            rd
+  521 00000256         
+  522 00000256 F109 0901       ADD              r9, r9, #1  ; idx++
+  523 0000025A F104 0408       ADD              r4, r4, #8  ; next byte positio
+                                                            n
+  524 0000025E 2C20            CMP              r4, #32
+  525 00000260 DBE7            BLT              byte_loop
+  526 00000262         
+  527 00000262 F84B 8B04       STR              r8, [r11], #4 
+                                                            ; store packed word
+                                                            
+  528 00000266         
+  529 00000266 1E7F            SUBS             r7, r7, #1
+  530 00000268 DCDF            BGT              word_loop
+  531 0000026A         
+  532 0000026A         write_flag
+  533 0000026A         ; flag = 0 (no overflow) or -1 / 0xFF (overflow)
+  534 0000026A 2E00            CMP              r6, #0
+  535 0000026C D002            BEQ              flag_zero
+  536 0000026E F06F 0C00       MVN              r12, #0     ; r12 = 0xFFFFFFFF 
+                                                            (-1)
+  537 00000272 E001            B                flag_store
+  538 00000274         flag_zero
+  539 00000274 F04F 0C00       MOV              r12, #0
+  540 00000278         flag_store
+  541 00000278 F883 C000       STRB             r12, [r3]   ; flag is a byte po
+                                                            inter (uint8_t*)
+  542 0000027C         
+  543 0000027C 4628            MOV              r0, r5      ; return value = su
+                                                            m
+  544 0000027E E8BD 8FF0       LDMFD            sp!, {r4-r11, pc}
+  545 00000282                 ENDFUNC
+  546 00000282         
+  547 00000282         
+  548 00000282         
+  549 00000282         
+  550 00000282                 END
+Command Line: --debug --xref --diag_suppress=9931,A1950W --cpu=Cortex-M3 --depe
+nd=.\output\array_arith.d -o.\output\array_arith.o -I.\RTE\_SW_Debug -IC:\Keil_
+v5\ARM\PACK\ARM\CMSIS\6.1.0\CMSIS\Core\Include -IC:\Keil_v5\ARM\PACK\Keil\LPC17
+00_DFP\2.7.1\Device\Include --predefine="__EVAL SETA 1" --predefine="__UVISION_
+VERSION SETA 540" --predefine="LPC175x_6x SETA 1" --predefine="_RTE_ SETA 1" --
+list=.\output\array_arith.lst array_arith.s
+
+
+
+ARM Macro Assembler    Page 1 Alphabetic symbol ordering
+Relocatable symbols
+
+Array_CheckMonotonicNonDecreasing 00000192
+
+Symbol: Array_CheckMonotonicNonDecreasing
+   Definitions
+      At line 375 in file array_arith.s
+   Uses
+      At line 21 in file array_arith.s
+Comment: Array_CheckMonotonicNonDecreasing used once
+Array_CheckMonotonicNonIncreasing 0000016A
+
+Symbol: Array_CheckMonotonicNonIncreasing
+   Definitions
+      At line 338 in file array_arith.s
+   Uses
+      At line 20 in file array_arith.s
+Comment: Array_CheckMonotonicNonIncreasing used once
+Array_CheckStrictlyMonotonicDecreasing 00000142
+
+Symbol: Array_CheckStrictlyMonotonicDecreasing
+   Definitions
+      At line 301 in file array_arith.s
+   Uses
+      At line 19 in file array_arith.s
+Comment: Array_CheckStrictlyMonotonicDecreasing used once
+Array_CheckStrictlyMonotonicIncreasing 0000011A
+
+Symbol: Array_CheckStrictlyMonotonicIncreasing
+   Definitions
+      At line 264 in file array_arith.s
+   Uses
+      At line 18 in file array_arith.s
+Comment: Array_CheckStrictlyMonotonicIncreasing used once
+Array_CompactByteArrayIntoLittleEndianWords 0000020A
+
+Symbol: Array_CompactByteArrayIntoLittleEndianWords
+   Definitions
+      At line 481 in file array_arith.s
+   Uses
+      At line 22 in file array_arith.s
+Comment: Array_CompactByteArrayIntoLittleEndianWords used once
+Array_CountAboveAverage_Byte 00000042
+
+Symbol: Array_CountAboveAverage_Byte
+   Definitions
+      At line 99 in file array_arith.s
+   Uses
+      At line 14 in file array_arith.s
+Comment: Array_CountAboveAverage_Byte used once
+Array_Get2ndMax 000000BE
+
+Symbol: Array_Get2ndMax
+   Definitions
+      At line 190 in file array_arith.s
+   Uses
+      At line 16 in file array_arith.s
+Comment: Array_Get2ndMax used once
+Array_GetAverage 0000001C
+
+Symbol: Array_GetAverage
+
+
+
+ARM Macro Assembler    Page 2 Alphabetic symbol ordering
+Relocatable symbols
+
+   Definitions
+      At line 66 in file array_arith.s
+   Uses
+      At line 13 in file array_arith.s
+Comment: Array_GetAverage used once
+Array_GetMax 0000008E
+
+Symbol: Array_GetMax
+   Definitions
+      At line 152 in file array_arith.s
+   Uses
+      At line 15 in file array_arith.s
+Comment: Array_GetMax used once
+Array_GetMin 000000EA
+
+Symbol: Array_GetMin
+   Definitions
+      At line 227 in file array_arith.s
+   Uses
+      At line 17 in file array_arith.s
+Comment: Array_GetMin used once
+Array_GetSum 00000000
+
+Symbol: Array_GetSum
+   Definitions
+      At line 36 in file array_arith.s
+   Uses
+      At line 12 in file array_arith.s
+Comment: Array_GetSum used once
+array_utils 00000000
+
+Symbol: array_utils
+   Definitions
+      At line 5 in file array_arith.s
+   Uses
+      None
+Comment: array_utils unused
+avg_loop 0000002A
+
+Symbol: avg_loop
+   Definitions
+      At line 74 in file array_arith.s
+   Uses
+      At line 78 in file array_arith.s
+Comment: avg_loop used once
+byte_loop 00000232
+
+Symbol: byte_loop
+   Definitions
+      At line 502 in file array_arith.s
+   Uses
+      At line 525 in file array_arith.s
+Comment: byte_loop used once
+compute 000001F4
+
+Symbol: compute
+   Definitions
+      At line 440 in file array_arith.s
+   Uses
+
+
+
+ARM Macro Assembler    Page 3 Alphabetic symbol ordering
+Relocatable symbols
+
+      At line 436 in file array_arith.s
+Comment: compute used once
+count_loop 00000070
+
+Symbol: count_loop
+   Definitions
+      At line 122 in file array_arith.s
+   Uses
+      At line 128 in file array_arith.s
+Comment: count_loop used once
+done 00000206
+
+Symbol: done
+   Definitions
+      At line 449 in file array_arith.s
+   Uses
+      At line 444 in file array_arith.s
+Comment: done used once
+duty_cycle 000001BA
+
+Symbol: duty_cycle
+   Definitions
+      At line 409 in file array_arith.s
+   Uses
+      At line 408 in file array_arith.s
+Comment: duty_cycle used once
+exitMax 000000B6
+
+Symbol: exitMax
+   Definitions
+      At line 170 in file array_arith.s
+   Uses
+      At line 159 in file array_arith.s
+Comment: exitMax used once
+exitMin 00000112
+
+Symbol: exitMin
+   Definitions
+      At line 245 in file array_arith.s
+   Uses
+      At line 234 in file array_arith.s
+Comment: exitMin used once
+exitSecondMax 000000E2
+
+Symbol: exitSecondMax
+   Definitions
+      At line 208 in file array_arith.s
+   Uses
+      None
+Comment: exitSecondMax unused
+exit_avg_loop 00000034
+
+Symbol: exit_avg_loop
+   Definitions
+      At line 80 in file array_arith.s
+   Uses
+      At line 72 in file array_arith.s
+Comment: exit_avg_loop used once
+exit_count_avg 00000086
+
+
+
+ARM Macro Assembler    Page 4 Alphabetic symbol ordering
+Relocatable symbols
+
+
+Symbol: exit_count_avg
+   Definitions
+      At line 133 in file array_arith.s
+   Uses
+      At line 108 in file array_arith.s
+Comment: exit_count_avg used once
+exit_count_avg_byte 0000008A
+
+Symbol: exit_count_avg_byte
+   Definitions
+      At line 135 in file array_arith.s
+   Uses
+      At line 131 in file array_arith.s
+Comment: exit_count_avg_byte used once
+exit_sum_loop 00000016
+
+Symbol: exit_sum_loop
+   Definitions
+      At line 49 in file array_arith.s
+   Uses
+      At line 41 in file array_arith.s
+Comment: exit_sum_loop used once
+flag_store 00000278
+
+Symbol: flag_store
+   Definitions
+      At line 540 in file array_arith.s
+   Uses
+      At line 537 in file array_arith.s
+Comment: flag_store used once
+flag_zero 00000274
+
+Symbol: flag_zero
+   Definitions
+      At line 538 in file array_arith.s
+   Uses
+      At line 535 in file array_arith.s
+Comment: flag_zero used once
+incr 000000DA
+
+Symbol: incr
+   Definitions
+      At line 203 in file array_arith.s
+   Uses
+      At line 199 in file array_arith.s
+Comment: incr used once
+last_segment 000001EA
+
+Symbol: last_segment
+   Definitions
+      At line 434 in file array_arith.s
+   Uses
+      At line 420 in file array_arith.s
+Comment: last_segment used once
+loop 000001D2
+
+Symbol: loop
+   Definitions
+
+
+
+ARM Macro Assembler    Page 5 Alphabetic symbol ordering
+Relocatable symbols
+
+      At line 422 in file array_arith.s
+   Uses
+      At line 432 in file array_arith.s
+Comment: loop used once
+loopMax 000000A2
+
+Symbol: loopMax
+   Definitions
+      At line 161 in file array_arith.s
+   Uses
+      At line 168 in file array_arith.s
+Comment: loopMax used once
+loopMin 000000FE
+
+Symbol: loopMin
+   Definitions
+      At line 236 in file array_arith.s
+   Uses
+      At line 243 in file array_arith.s
+Comment: loopMin used once
+loopSecondMax 000000CA
+
+Symbol: loopSecondMax
+   Definitions
+      At line 196 in file array_arith.s
+   Uses
+      At line 206 in file array_arith.s
+Comment: loopSecondMax used once
+no_overflow 00000244
+
+Symbol: no_overflow
+   Definitions
+      At line 511 in file array_arith.s
+   Uses
+      At line 509 in file array_arith.s
+Comment: no_overflow used once
+non_dec_exit 000001B6
+
+Symbol: non_dec_exit
+   Definitions
+      At line 395 in file array_arith.s
+   Uses
+      At line 388 in file array_arith.s
+Comment: non_dec_exit used once
+non_dec_loop 000001A0
+
+Symbol: non_dec_loop
+   Definitions
+      At line 384 in file array_arith.s
+   Uses
+      At line 391 in file array_arith.s
+Comment: non_dec_loop used once
+non_dec_true 000001B2
+
+Symbol: non_dec_true
+   Definitions
+      At line 393 in file array_arith.s
+   Uses
+      At line 379 in file array_arith.s
+
+
+
+ARM Macro Assembler    Page 6 Alphabetic symbol ordering
+Relocatable symbols
+
+Comment: non_dec_true used once
+non_inc_exit 0000018E
+
+Symbol: non_inc_exit
+   Definitions
+      At line 358 in file array_arith.s
+   Uses
+      At line 351 in file array_arith.s
+Comment: non_inc_exit used once
+non_inc_loop 00000178
+
+Symbol: non_inc_loop
+   Definitions
+      At line 347 in file array_arith.s
+   Uses
+      At line 354 in file array_arith.s
+Comment: non_inc_loop used once
+non_inc_true 0000018A
+
+Symbol: non_inc_true
+   Definitions
+      At line 356 in file array_arith.s
+   Uses
+      At line 342 in file array_arith.s
+Comment: non_inc_true used once
+pack_byte 0000024E
+
+Symbol: pack_byte
+   Definitions
+      At line 518 in file array_arith.s
+   Uses
+      At line 513 in file array_arith.s
+Comment: pack_byte used once
+pad_byte 0000024A
+
+Symbol: pad_byte
+   Definitions
+      At line 515 in file array_arith.s
+   Uses
+      At line 504 in file array_arith.s
+Comment: pad_byte used once
+ret_zero 00000202
+
+Symbol: ret_zero
+   Definitions
+      At line 446 in file array_arith.s
+   Uses
+      At line 413 in file array_arith.s
+Comment: ret_zero used once
+skip_add 000001E0
+
+Symbol: skip_add
+   Definitions
+      At line 428 in file array_arith.s
+   Uses
+      At line 425 in file array_arith.s
+Comment: skip_add used once
+strict_dec_exit 00000166
+
+
+
+
+ARM Macro Assembler    Page 7 Alphabetic symbol ordering
+Relocatable symbols
+
+Symbol: strict_dec_exit
+   Definitions
+      At line 321 in file array_arith.s
+   Uses
+      At line 314 in file array_arith.s
+Comment: strict_dec_exit used once
+strict_dec_loop 00000150
+
+Symbol: strict_dec_loop
+   Definitions
+      At line 310 in file array_arith.s
+   Uses
+      At line 317 in file array_arith.s
+Comment: strict_dec_loop used once
+strict_dec_true 00000162
+
+Symbol: strict_dec_true
+   Definitions
+      At line 319 in file array_arith.s
+   Uses
+      At line 305 in file array_arith.s
+Comment: strict_dec_true used once
+strict_inc_exit 0000013E
+
+Symbol: strict_inc_exit
+   Definitions
+      At line 284 in file array_arith.s
+   Uses
+      At line 277 in file array_arith.s
+Comment: strict_inc_exit used once
+strict_inc_loop 00000128
+
+Symbol: strict_inc_loop
+   Definitions
+      At line 273 in file array_arith.s
+   Uses
+      At line 280 in file array_arith.s
+Comment: strict_inc_loop used once
+strict_inc_true 0000013A
+
+Symbol: strict_inc_true
+   Definitions
+      At line 282 in file array_arith.s
+   Uses
+      At line 268 in file array_arith.s
+Comment: strict_inc_true used once
+sum_loop 0000000C
+
+Symbol: sum_loop
+   Definitions
+      At line 43 in file array_arith.s
+   Uses
+      At line 47 in file array_arith.s
+Comment: sum_loop used once
+sum_loop_ca 00000056
+
+Symbol: sum_loop_ca
+   Definitions
+      At line 110 in file array_arith.s
+
+
+
+ARM Macro Assembler    Page 8 Alphabetic symbol ordering
+Relocatable symbols
+
+   Uses
+      At line 115 in file array_arith.s
+Comment: sum_loop_ca used once
+word_loop 0000022A
+
+Symbol: word_loop
+   Definitions
+      At line 498 in file array_arith.s
+   Uses
+      At line 530 in file array_arith.s
+Comment: word_loop used once
+write_flag 0000026A
+
+Symbol: write_flag
+   Definitions
+      At line 532 in file array_arith.s
+   Uses
+      At line 492 in file array_arith.s
+Comment: write_flag used once
+54 symbols
+388 symbols in table

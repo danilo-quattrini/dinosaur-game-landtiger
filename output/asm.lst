@@ -1,0 +1,125 @@
+
+
+
+ARM Macro Assembler    Page 1 
+
+
+    1 00000000                 AREA             my_asm_function, CODE, READONLY
+    2 00000000                 THUMB
+    3 00000000                 PRESERVE8
+    4 00000000         
+    5 00000000         ; ==============================================
+    6 00000000         ; = IMPORTS AND EXPORTS
+    7 00000000         ; ==============================================
+    8 00000000         ; <<< IMPORTs HERE >>>
+    9 00000000                 EXPORT           EXAM_FUNCTION_NAME
+   10 00000000         
+   11 00000000         
+   12 00000000         ; =====================================
+   13 00000000         ; = GENERAL PURPOSE ASSEMBLY FUNCTION =
+   14 00000000         ; =====================================
+   15 00000000         ; Use this as your main function template for exams.
+   16 00000000         ;
+   17 00000000         ; Parameters:
+   18 00000000         ;   R0 = first parameter
+   19 00000000         ;   R1 = second parameter
+   20 00000000         ;   R2 = third parameter
+   21 00000000         ;   R3 = fourth parameter
+   22 00000000         ;   [stack] = 5th and further parameters (if needed)
+   23 00000000         ;
+   24 00000000         ; Returns:
+   25 00000000         ;   R0 = return value
+   26 00000000         EXAM_FUNCTION_NAME
+                               FUNCTION
+   27 00000000 E92D 4DF0       STMFD            sp!, {r4-r8, r10-r11, lr} ; Sav
+                                                            e callee-saved regi
+                                                            sters
+   28 00000004         
+   29 00000004         ; If you need more than 4 parameters, access them from t
+                       he stack:
+   30 00000004         ; LDR   r4, [sp, #32]                ; 5th parameter
+   31 00000004         ; LDR   r5, [sp, #36]                ; 6th parameter
+   32 00000004         
+   33 00000004         
+   34 00000004         ; --- Early exit if array is empty ---
+   35 00000004         ; CMP NUM_ELEMENTS, #0
+   36 00000004 D002            BEQ              exit
+   37 00000006         
+   38 00000006         ; --- Local Variables ---
+   39 00000006         ; MOV r10, ARRAY_PTR     ; Current element address
+   40 00000006         
+   41 00000006         
+   42 00000006         main_loop
+   43 00000006         ; --- Elements Loading and bookkeeping ---
+   44 00000006 F85A 7B04       LDR              r7, [r10], #4 ; Load current el
+                                                            ement
+   45 0000000A         ; LDR     r8, [r10]        ; Load next element
+   46 0000000A         
+   47 0000000A         
+   48 0000000A         ; ================= YOUR LOGIC HERE =================
+   49 0000000A         
+   50 0000000A         
+   51 0000000A         ; --- main_loop iterations check ---
+   52 0000000A         ; SUBS    NUM_ELEMENTS, NUM_ELEMENTS, #1
+   53 0000000A DCFC            BGT              main_loop
+   54 0000000C         
+
+
+
+ARM Macro Assembler    Page 2 
+
+
+   55 0000000C         exit
+   56 0000000C         ; Return value ; R0
+   57 0000000C         ; MOV   r0, RESULT_REG
+   58 0000000C         
+   59 0000000C E8BD 8DF0       LDMFD            sp!, {r4-r8, r10-r11, pc}
+   60 00000010                 ENDFUNC
+   61 00000010         
+   62 00000010                 END
+Command Line: --debug --xref --diag_suppress=9931,A1950W --cpu=Cortex-M3 --depe
+nd=.\output\asm.d -o.\output\asm.o -I.\RTE\_SW_Debug -IC:\Keil_v5\ARM\PACK\ARM\
+CMSIS\6.1.0\CMSIS\Core\Include -IC:\Keil_v5\ARM\PACK\Keil\LPC1700_DFP\2.7.1\Dev
+ice\Include --predefine="__EVAL SETA 1" --predefine="__UVISION_VERSION SETA 540
+" --predefine="LPC175x_6x SETA 1" --predefine="_RTE_ SETA 1" --list=.\output\as
+m.lst asm.s
+
+
+
+ARM Macro Assembler    Page 1 Alphabetic symbol ordering
+Relocatable symbols
+
+EXAM_FUNCTION_NAME 00000000
+
+Symbol: EXAM_FUNCTION_NAME
+   Definitions
+      At line 26 in file asm.s
+   Uses
+      At line 9 in file asm.s
+Comment: EXAM_FUNCTION_NAME used once
+exit 0000000C
+
+Symbol: exit
+   Definitions
+      At line 55 in file asm.s
+   Uses
+      At line 36 in file asm.s
+Comment: exit used once
+main_loop 00000006
+
+Symbol: main_loop
+   Definitions
+      At line 42 in file asm.s
+   Uses
+      At line 53 in file asm.s
+Comment: main_loop used once
+my_asm_function 00000000
+
+Symbol: my_asm_function
+   Definitions
+      At line 1 in file asm.s
+   Uses
+      None
+Comment: my_asm_function unused
+4 symbols
+338 symbols in table
