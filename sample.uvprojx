@@ -669,21 +669,6 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>game_func</GroupName>
-          <Files>
-            <File>
-              <FileName>game.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\game.h</FilePath>
-            </File>
-            <File>
-              <FileName>game.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\game.c</FilePath>
-            </File>
-          </Files>
-        </Group>
-        <Group>
           <GroupName>RIT</GroupName>
           <Files>
             <File>
@@ -765,6 +750,41 @@
               <FileName>number_functs.s</FileName>
               <FileType>2</FileType>
               <FilePath>.\Source\ASM\number_functs.s</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>button_EXINT</GroupName>
+          <Files>
+            <File>
+              <FileName>button.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\button_EXINT\button.h</FilePath>
+            </File>
+            <File>
+              <FileName>IRQ_button.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\button_EXINT\IRQ_button.c</FilePath>
+            </File>
+            <File>
+              <FileName>lib_button.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\button_EXINT\lib_button.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>game_func</GroupName>
+          <Files>
+            <File>
+              <FileName>game.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\game_func\game.c</FilePath>
+            </File>
+            <File>
+              <FileName>game.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\game_func\game.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -1107,7 +1127,7 @@
               <MiscControls></MiscControls>
               <Define>SIMULATOR</Define>
               <Undefine></Undefine>
-              <IncludePath>.\Source;.\Source\CMSIS_core;.\Source\GLCD;.\Source\timer;.\Source\button_EXINT;.\Source\TouchPanel;.\Source\led;.\Source\RIT;.\Source\game_func;.\Source\ASM;.\Source\joystick</IncludePath>
+              <IncludePath>.\Source;.\Source\CMSIS_core;.\Source\GLCD;.\Source\timer;.\Source\button_EXINT;.\Source\TouchPanel;.\Source\led;.\Source\RIT;.\Source\game_func;.\Source\ASM;.\Source\joystick;.\Source\button_EXINT</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -1385,21 +1405,6 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>game_func</GroupName>
-          <Files>
-            <File>
-              <FileName>game.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\game.h</FilePath>
-            </File>
-            <File>
-              <FileName>game.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\game.c</FilePath>
-            </File>
-          </Files>
-        </Group>
-        <Group>
           <GroupName>RIT</GroupName>
           <Files>
             <File>
@@ -1481,6 +1486,41 @@
               <FileName>number_functs.s</FileName>
               <FileType>2</FileType>
               <FilePath>.\Source\ASM\number_functs.s</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>button_EXINT</GroupName>
+          <Files>
+            <File>
+              <FileName>button.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\button_EXINT\button.h</FilePath>
+            </File>
+            <File>
+              <FileName>IRQ_button.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\button_EXINT\IRQ_button.c</FilePath>
+            </File>
+            <File>
+              <FileName>lib_button.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\button_EXINT\lib_button.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>game_func</GroupName>
+          <Files>
+            <File>
+              <FileName>game.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\game_func\game.c</FilePath>
+            </File>
+            <File>
+              <FileName>game.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\game_func\game.h</FilePath>
             </File>
           </Files>
         </Group>

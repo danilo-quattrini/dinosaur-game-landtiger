@@ -11,7 +11,7 @@
 #include "RIT.h"
 #include "../led/led.h"
 #include "../sample.h"
-
+#include "../game_func/game.h"
 /* User Imports */
 
 //#include "../main/user_RIT.h"
@@ -35,8 +35,9 @@ volatile int J_up_right = 0;
 volatile int J_down_left = 0;
 volatile int J_down_right = 0;
 
-	/* Variabili Globali */
-
+/* Variabili Globali */
+extern volatile Dino dino;
+volatile uint32_t doule_jump;
 int const long_press_count_1 = 0;		// => count = x / 50ms ; where x = time long press
 //int const long_press_count_2 = 0;  
 
@@ -94,22 +95,18 @@ void RIT_IRQHandler(void)
 	if(down_1 !=0) {			/* KEY1 */
 		down_1++;
 		if((LPC_GPIO2->FIOPIN & (1<<11)) == 0){ /* button premuto */
-			switch(down_1){
-				case 2:
-					// short press
-					// your code here
-					toRelease_down_1=1;
-					break;
-				case long_press_count_1:
-					// your code here (for long press)
-					break;
-				default:
-					break;
-			}
+				if(down_1 == 2){
+					if(doule_jump == 2){
+						dino.jumps = 2;
+					}
+					jump_dinosaur(20,dino.jumps);
+					dino.jumps = 1;
+				}
+				toRelease_down_1=1;
 		}
 		else {	/* button released */
 			if(toRelease_down_1){
-				//add code to manage release.
+				go_down_dinosaur();
 				toRelease_down_1=0;
 			}			
 			down_1=0;	

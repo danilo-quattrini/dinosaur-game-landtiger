@@ -7,15 +7,14 @@
 ** Correlated files:    timer.h
 **--------------------------------------------------------------------------------------------------------
 *********************************************************************************************************/
-#include <string.h>
 #include "LPC17xx.h"
 #include "timer.h"
-#include "../GLCD/GLCD.h" 
-#include "../TouchPanel/TouchPanel.h"
-#include <stdio.h> /*for sprintf*/
-#include "game_func/game.h"
-// GLOBAL VARIABLES
+#include "../led/led.h"
+#include "../utils.h"
+#include "../game_func/game.h"
+
 extern volatile Dino dino;
+volatile uint32_t double_jump = 1;
 /******************************************************************************
 ** Function name:		Timer0_IRQHandler
 **
@@ -27,13 +26,26 @@ extern volatile Dino dino;
 ******************************************************************************/
 void TIMER0_IRQHandler (void)
 {
-  dino.y -= 15;
-  LCD_DrawRect(dino.x, dino.y, dino.w, dino.h, Green);
-  LCD_DrawRect(dino.x, dino.y+15, dino.w, dino.h, White);
-  LPC_TIM0->IR = 1;			/* clear interrupt flag */
+	if(LPC_TIM0->IR & 1) 			 // MR0
+	{ 
+		// your code
+		LPC_TIM0->IR = 1;				 //clear interrupt flag
+	}
+	else if(LPC_TIM0->IR & 2){ // MR1
+		double_jump = 2;		
+		LPC_TIM0->IR = 2;				 // clear interrupt flag 
+	}
+	else if(LPC_TIM0->IR & 4){ // MR2
+		double_jump = 1;	
+		LPC_TIM0->IR = 4;				 // clear interrupt flag 
+	}
+	else if(LPC_TIM0->IR & 8){ // MR3
+		// your code	
+		LPC_TIM0->IR = 8;				 // clear interrupt flag 
+	}
+	
   return;
 }
-
 
 /******************************************************************************
 ** Function name:		Timer1_IRQHandler
@@ -46,9 +58,94 @@ void TIMER0_IRQHandler (void)
 ******************************************************************************/
 void TIMER1_IRQHandler (void)
 {
-  LPC_TIM1->IR = 1;			/* clear interrupt flag */
+	if(LPC_TIM1->IR & 1) 	  	 // MR0
+	{ 
+		// your code	
+		LPC_TIM1->IR = 1;				 //clear interrupt flag
+	}
+	else if(LPC_TIM1->IR & 2){ // MR1
+		// your code	
+		LPC_TIM1->IR = 2;				 // clear interrupt flag 
+	}
+	else if(LPC_TIM1->IR & 4){ // MR2
+		// your code	
+		LPC_TIM1->IR = 4;				 // clear interrupt flag 
+	}
+	else if(LPC_TIM1->IR & 8){ // MR3
+		// your code	
+		LPC_TIM1->IR = 8;				 // clear interrupt flag 
+	} 
+
+	return;
+}
+
+/******************************************************************************
+** Function name:		Timer2_IRQHandler
+**
+** Descriptions:		Timer/Counter 2 interrupt handler
+**
+** parameters:			None
+** Returned value:		None
+**
+******************************************************************************/
+void TIMER2_IRQHandler (void)
+{
+	if(LPC_TIM2->IR & 1) 	   	 // MR0
+	{ 
+		// your code	
+		LPC_TIM2->IR = 1;				 //clear interrupt flag
+	}
+	else if(LPC_TIM2->IR & 2){ // MR1
+		// your code	
+		LPC_TIM2->IR = 2;				 // clear interrupt flag 
+	}	
+	else if(LPC_TIM2->IR & 4){ // MR2
+		// your code	
+		LPC_TIM2->IR = 4;				 // clear interrupt flag 
+	}
+	else if(LPC_TIM2->IR & 8){ // MR3
+		// your code	
+		LPC_TIM2->IR = 8;				 // clear interrupt flag 
+	} 
+	
   return;
 }
+
+
+/******************************************************************************
+** Function name:		Timer3_IRQHandler
+**
+** Descriptions:		Timer/Counter 3 interrupt handler
+**
+** parameters:			None
+** Returned value:		None
+**
+******************************************************************************/
+void TIMER3_IRQHandler (void)
+{
+	if(LPC_TIM3->IR & 1) 		   // MR0
+	{ 
+		// your code	
+		LPC_TIM3->IR = 1;				 //clear interrupt flag
+	}
+	else if(LPC_TIM3->IR & 2){ // MR1
+		// your code	
+		LPC_TIM3->IR = 2;				 // clear interrupt flag 
+	}
+	else if(LPC_TIM3->IR & 4){ // MR2
+		// your code	
+		LPC_TIM3->IR = 4;				 // clear interrupt flag 
+	}
+	else if(LPC_TIM3->IR & 8){ // MR3
+		// your code	
+		LPC_TIM3->IR = 8;				 // clear interrupt flag 
+	} 
+	
+  return;
+}
+
+
+
 
 /******************************************************************************
 **                            End Of File

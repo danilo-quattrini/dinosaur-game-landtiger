@@ -9,6 +9,7 @@
 *********************************************************************************************************/
 #include "LPC17xx.h"
 #include "timer.h"
+
 /******************************************************************************
 ** Function name:    enable_timer
 **
@@ -177,7 +178,7 @@ void reset_timer( uint8_t timer_num )
 ** //	1			1			1			= 7
 
 ******************************************************************************/
-uint32_t init_timer( uint8_t timer_num, uint32_t Prescaler, uint8_t MatchReg, uint8_t SRImatchReg, uint32_t TimerInterval )
+uint32_t init_timer ( uint8_t timer_num, uint32_t Prescaler, uint8_t MatchReg, uint8_t SRImatchReg, uint32_t TimerInterval )
 {
   	if ( timer_num == 0 )
   	{
@@ -355,25 +356,25 @@ unsigned int get_timer_value(uint8_t timer_num) {
 }
 
 /******************************************************************************
-** Function name:    get_timer_value_in_sec
+** Function name:Â  Â  get_timer_value_in_sec
 **
-** Description:      Retrieves the current count value of the specified timer in seconds.
+** Description:Â  Â  Â  Retrieves the current count value of the specified timer in seconds.
 **
-** Parameters:       timer_num: The number of the timer to read. Valid values are:
-**                        0 - Reads the value of Timer 0 (LPC_TIM0)
-**                        1 - Reads the value of Timer 1 (LPC_TIM1)
-**                        2 - Reads the value of Timer 2 (LPC_TIM2)
-**                        3 - Reads the value of Timer 3 (LPC_TIM3)
+** Parameters:Â  Â  Â  Â timer_num: The number of the timer to read. Valid values are:
+**Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  0 - Reads the value of Timer 0 (LPC_TIM0)
+**Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  1 - Reads the value of Timer 1 (LPC_TIM1)
+**Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  2 - Reads the value of Timer 2 (LPC_TIM2)
+**Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  3 - Reads the value of Timer 3 (LPC_TIM3)
 **
-** Returned value:    The current value of the Timer Counter (TC) for the specified timer in seconds.
-**                    If an invalid timer number is passed, the function returns -1.
+** Returned value:Â  Â  The current value of the Timer Counter (TC) for the specified timer in seconds.
+**Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  If an invalid timer number is passed, the function returns -1.
 **
-** Notes:            Ensure the specified timer is initialized and running before 
-**                   calling this function to get meaningful results.
+** Notes:Â  Â  Â  Â  Â  Â  Ensure the specified timer is initialized and running beforeÂ 
+**Â  Â  Â  Â  Â  Â  Â  Â  Â  Â calling this function to get meaningful results.
 **
-** Assumptions:      TIMER0_FREQ, TIMER1_FREQ, TIMER2_FREQ, and TIMER3_FREQ are 
-**                   defined constants representing the respective timer frequencies 
-**                   in Hz.
+** Assumptions:Â  Â  Â  TIMER0_FREQ, TIMER1_FREQ, TIMER2_FREQ, and TIMER3_FREQ are 
+**Â  Â  Â  Â  Â  Â  Â  Â  Â  Â defined constants representing the respective timer frequencies 
+**Â  Â  Â  Â  Â  Â  Â  Â  Â  Â in Hz.
 ******************************************************************************/
 float get_timer_value_in_sec(uint8_t timer_num) {
 
