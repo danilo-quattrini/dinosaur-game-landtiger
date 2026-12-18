@@ -66,8 +66,7 @@ void RIT_IRQHandler(void)
 		if((LPC_GPIO2->FIOPIN & (1<<10)) == 0){ /* button premuto */
 			switch(down_0) {
 				case 2:				
-					// short press
-				  	// your_code	
+					enable_timer(TIMER0);
 					toRelease_down_0 = 1;
 					break;
 				case long_press_count_1:					
@@ -96,11 +95,7 @@ void RIT_IRQHandler(void)
 		down_1++;
 		if((LPC_GPIO2->FIOPIN & (1<<11)) == 0){ /* button premuto */
 				if(down_1 == 2){
-					if(doule_jump == 2){
-						dino.jumps = 2;
-					}
-					jump_dinosaur(20,dino.jumps);
-					dino.jumps = 1;
+					jump_dinosaur(50,dino.jumps);
 				}
 				toRelease_down_1=1;
 		}

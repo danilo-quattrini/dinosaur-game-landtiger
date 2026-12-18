@@ -67,7 +67,7 @@ uint32_t init_RIT ( uint32_t RITInterval )
 	LPC_RIT->RICOUNTER = 0;          			// Set count value to 0
 	
 	NVIC_EnableIRQ(RIT_IRQn);
-	NVIC_SetPriority(RIT_IRQn,1);
+	NVIC_SetPriority(RIT_IRQn,2);					/* Set the RIT priority there*/
 	return (0);
 }
 

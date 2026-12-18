@@ -28,15 +28,13 @@ void TIMER0_IRQHandler (void)
 {
 	if(LPC_TIM0->IR & 1) 			 // MR0
 	{ 
-		// your code
+		move_obstacle(10, 1);
 		LPC_TIM0->IR = 1;				 //clear interrupt flag
 	}
-	else if(LPC_TIM0->IR & 2){ // MR1
-		double_jump = 2;		
+	else if(LPC_TIM0->IR & 2){ // MR1		
 		LPC_TIM0->IR = 2;				 // clear interrupt flag 
 	}
-	else if(LPC_TIM0->IR & 4){ // MR2
-		double_jump = 1;	
+	else if(LPC_TIM0->IR & 4){ // MR2	
 		LPC_TIM0->IR = 4;				 // clear interrupt flag 
 	}
 	else if(LPC_TIM0->IR & 8){ // MR3

@@ -1,4 +1,7 @@
 #include <GLCD.h>
+#include <string.h>
+#define FONT_W  8
+#define FONT_H  16
 
 /* Rettangolo VUOTO (solo contorno) dato angolo in alto a sinistra (x, y), larghezza w, altezza h */
 void LCD_DrawRect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t color) {
@@ -24,4 +27,36 @@ void LCD_DrawSquare(uint16_t x, uint16_t y, uint16_t side, uint16_t color) {
 /* Quadrato PIENO di lato L */
 void LCD_FillSquare(uint16_t x, uint16_t y, uint16_t side, uint16_t color) {
     LCD_FillRect(x, y, side, side, color);
+}
+
+/* Draw button function to draw a system button*/
+void draw_button(uint16_t x, uint16_t y, uint16_t w, uint16_t h,
+                 const char *text,
+                 uint16_t border_color, uint16_t bg_color, uint16_t text_color)
+{
+    uint16_t len;
+    uint16_t text_w;
+    uint16_t text_x, text_y;
+	
+    if (w == 0 || h == 0) {
+        return;
+    }
+
+    LCD_FillRect(x, y, w, h, bg_color);
+
+    /* 2. Disegna il bordo sopra lo sfondo */
+    LCD_DrawRect(x, y, w, h, border_color);
+
+    /* 3. Centra e stampa il testo se presente */
+    if (text != NULL && text[0] != '\0') {
+        len    = (uint16_t)strlen(text);
+        text_w = len * FONT_W;
+
+        /* Evita underflow se il bottone è più stretto/basso del testo */
+        text_x = (w > text_w) ? (x + (w - text_w) / 2) : x;
+        text_y = (h > FONT_H) ? (y + (h - FONT_H) / 2) : y;
+
+        /* Cast a (uint8_t *) perché nella libreria PowerMCU GUI_Text usa uint8_t * */
+        GUI_Text(text_x, text_y, (uint8_t *)text, text_color, bg_color);
+    }
 }
