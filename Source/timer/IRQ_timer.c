@@ -14,7 +14,7 @@
 #include "../game_func/game.h"
 
 extern volatile Dino dino;
-volatile uint32_t double_jump = 1;
+volatile uint8_t is_k1 = 0;
 /******************************************************************************
 ** Function name:		Timer0_IRQHandler
 **
@@ -27,8 +27,17 @@ volatile uint32_t double_jump = 1;
 void TIMER0_IRQHandler (void)
 {
 	if(LPC_TIM0->IR & 1) 			 // MR0
-	{ 
-		move_obstacle(10, 1);
+	{
+		if(game_state == RUNNING) {
+			if(is_k1 == 1){
+				jump_dinosaur();
+			}	else {
+				if(dino.y < dino.prevY) {
+					go_down_dinosaur();
+				}
+			}
+		}
+		// move_obstacle(10, 1);
 		LPC_TIM0->IR = 1;				 //clear interrupt flag
 	}
 	else if(LPC_TIM0->IR & 2){ // MR1		

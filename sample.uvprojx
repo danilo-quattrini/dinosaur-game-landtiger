@@ -672,14 +672,14 @@
           <GroupName>RIT</GroupName>
           <Files>
             <File>
-              <FileName>IRQ_RIT.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Source\RIT\IRQ_RIT.c</FilePath>
-            </File>
-            <File>
               <FileName>lib_RIT.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Source\RIT\lib_RIT.c</FilePath>
+            </File>
+            <File>
+              <FileName>IRQ_RIT.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\RIT\IRQ_RIT.c</FilePath>
             </File>
             <File>
               <FileName>RIT.h</FileName>
@@ -785,6 +785,16 @@
               <FileName>game.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Source\game_func\game.h</FilePath>
+            </File>
+            <File>
+              <FileName>assets.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\game_func\assets.c</FilePath>
+            </File>
+            <File>
+              <FileName>assets.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\game_func\assets.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -1408,14 +1418,14 @@
           <GroupName>RIT</GroupName>
           <Files>
             <File>
-              <FileName>IRQ_RIT.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Source\RIT\IRQ_RIT.c</FilePath>
-            </File>
-            <File>
               <FileName>lib_RIT.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Source\RIT\lib_RIT.c</FilePath>
+            </File>
+            <File>
+              <FileName>IRQ_RIT.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\RIT\IRQ_RIT.c</FilePath>
             </File>
             <File>
               <FileName>RIT.h</FileName>
@@ -1521,6 +1531,16 @@
               <FileName>game.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Source\game_func\game.h</FilePath>
+            </File>
+            <File>
+              <FileName>assets.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\game_func\assets.c</FilePath>
+            </File>
+            <File>
+              <FileName>assets.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\game_func\assets.h</FilePath>
             </File>
           </Files>
         </Group>

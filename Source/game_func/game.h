@@ -3,6 +3,15 @@
 #include "LPC17xx.h"
 #include "GLCD/GLCD.h"
 #include "GLCD/GameComponents.h"
+#include "../utils.h"
+#include "../timer/timer.h"
+
+typedef enum {
+	INIT = 1,
+	RUNNING = 2,
+	PAUSED = 3,
+	GAME_OVER = 4
+} GameState;
 
 typedef struct {
 	float x;
@@ -27,12 +36,18 @@ typedef struct {
 	uint16_t color;
 } Obstacle;
 
-extern volatile Dino dino; 						/*Declare that the player exists somewhere outside this file*/
+/*==== GAME GLOBAL VARIABLES ====*/
+extern volatile GameState game_state; 						/*Declare game state that changes in the game*/
+extern volatile Dino dino; 											/*Declare that the player exists somewhere outside this file*/
 extern volatile Obstacle obstacle; 						/*Declare that the obstacle exists somewhere outside this file*/
-void draw_game_floor(uint16_t start_x, uint16_t start_y,uint16_t end_x, uint16_t end_y, uint16_t color);
-void draw_obstacle(volatile Obstacle *obstacle); 
-void draw_dinosaur(volatile Dino *dino);
-void jump_dinosaur(uint16_t high, uint16_t jumps);
+extern volatile int score;
+extern volatile int multiplier;
+extern volatile int time_left;
+extern volatile int tick_count;
+
+/*==== GAME FUNCTIONS ====*/
+void game_reset();
+void jump_dinosaur();
 void go_down_dinosaur();
 void move_obstacle(uint16_t step, uint16_t speed); 
 #endif

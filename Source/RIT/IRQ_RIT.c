@@ -12,6 +12,7 @@
 #include "../led/led.h"
 #include "../sample.h"
 #include "../game_func/game.h"
+#include "../utils.h"
 /* User Imports */
 
 //#include "../main/user_RIT.h"
@@ -37,7 +38,9 @@ volatile int J_down_right = 0;
 
 /* Variabili Globali */
 extern volatile Dino dino;
-volatile uint32_t doule_jump;
+extern volatile GameState game_state;
+extern volatile uint8_t is_k1;
+
 int const long_press_count_1 = 0;		// => count = x / 50ms ; where x = time long press
 //int const long_press_count_2 = 0;  
 
@@ -66,7 +69,7 @@ void RIT_IRQHandler(void)
 		if((LPC_GPIO2->FIOPIN & (1<<10)) == 0){ /* button premuto */
 			switch(down_0) {
 				case 2:				
-					enable_timer(TIMER0);
+					game_state = RUNNING;
 					toRelease_down_0 = 1;
 					break;
 				case long_press_count_1:					
@@ -90,18 +93,24 @@ void RIT_IRQHandler(void)
 	///////////////////////////////////////////////////////////////////
 	
 	/* KEY1 */
-	
+	/*
+		It's the button that will be used to make jump the dinosaur
+		in order to do that the button will call a function that's 
+		declared into the package 'game_func'.
+	*/
 	if(down_1 !=0) {			/* KEY1 */
 		down_1++;
 		if((LPC_GPIO2->FIOPIN & (1<<11)) == 0){ /* button premuto */
+			if(game_state == RUNNING) {
 				if(down_1 == 2){
-					jump_dinosaur(50,dino.jumps);
+					is_k1 = 1;
 				}
-				toRelease_down_1=1;
+			}
+			toRelease_down_1=1;
 		}
 		else {	/* button released */
 			if(toRelease_down_1){
-				go_down_dinosaur();
+				is_k1 = 0;
 				toRelease_down_1=0;
 			}			
 			down_1=0;	
@@ -399,8 +408,7 @@ void RIT_IRQHandler(void)
 		J_click++;
 		switch(J_click){
 			case 1:
-				//short press
-				// your code here
+				game_reset();
 				break;
 			case long_press_count_1:
 				// your code here (for long press)

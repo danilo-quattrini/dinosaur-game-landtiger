@@ -3,6 +3,7 @@
 
 // === GLOBAL VARIABLES ===
 extern volatile uint32_t double_jump;
+extern volatile uint8_t is_k1;
 // === MR ===
 uint32_t s_to_mr(uint32_t seconds, uint32_t timer_freq, uint32_t prescaler);
 uint32_t hz_to_mr(uint32_t hz, uint32_t timer_freq, uint32_t prescaler);

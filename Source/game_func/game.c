@@ -1,6 +1,18 @@
 #include "game.h"
-
-	
+volatile int score;
+volatile int multiplier;
+volatile int time_left;
+volatile int tick_count;
+/******************************************************************************
+** Structure name: GameState
+**
+** Descriptions:		The game state define how is the situation of the game going on
+**
+** parameters:			INIT, RUNNING, PAUSED, STATS, GAME_OVER
+**						
+**
+******************************************************************************/
+volatile GameState game_state = INIT;
 /******************************************************************************
 ** Structure name: Dino
 **
@@ -17,16 +29,16 @@ volatile Dino dino = {
 	.h = 40,
 	.w = 20,
 	.prevY = 190,
-	.jumps = 1,
+	.jumps = 0,
 	.color = Green
 };
 
 /******************************************************************************
-** Structure name: Dino
+** Structure name: Obstalce
 **
-** Descriptions:		The dinosaur of the game
+** Descriptions:		The obstalces that are present in the game
 **
-** parameters:			x, y, h, w, prevY, color
+** parameters:			x, y, h, w, active, type prevX, color
 **						
 **
 ******************************************************************************/
@@ -41,49 +53,42 @@ volatile Obstacle obstacle = {
 	.color = Red
 };
 /******************************************************************************
-** Function name:		draw_game_floow
+** Function name:		game_reset
 **
-** Descriptions:		Draw the game floor in order to place the player into a surface
+** Descriptions:		Reset the game to the initial state
 **
-** parameters:			start_x, start_y, end_x, end_y, color
+** parameters:			None
 **						
 ** Returned value:		None
 **
 ******************************************************************************/
-void draw_game_floor(uint16_t start_x, uint16_t start_y,uint16_t end_x, uint16_t end_y, uint16_t color) {
-	LCD_DrawLine(start_x,start_y,end_x,end_y,color); // Draw the base line for the game
-	LCD_DrawLine(start_x + 1, start_y + 1, end_x, end_y + 1,color); // Draw the base line for the game
-}
+void game_reset() {
+	score = 0;
+	time_left = 10;
+	multiplier = 1;
+	tick_count = 1;
+	game_state = INIT;
+	LCD_Clear(White); 										/* Clear the screen into white */
+	
+	
+	draw_dinosaur(&dino);									/*Draw the dinosaur player */
+	draw_game_floor(230,230,0,230,Black); /* Draw the game floor in order to have a base for game*/
+	
+	
+	draw_button(10,  245, 105, 60, "ADD TIME", Black, White, Black); /* Draw buttons */
+	draw_button(125, 245, 105, 60, "STATS",  Black, White, Black);
 
-/******************************************************************************
-** Function name:		draw_dinosaur
-**
-** Descriptions:		Draw the player "Dinosaur"
-**
-** parameters:			Dino *dino
-**						
-** Returned value:		None
-**
-******************************************************************************/
-void draw_dinosaur(volatile Dino *dino) {
-	LCD_DrawRect(dino->x, dino->y, dino->w, dino->h, dino->color);
+	
+	GUI_Text(10,  10, (uint8_t *)"10:00", Black, White);	 /* Write text for the time and points*/
+	GUI_Text(190, 10, (uint8_t *)"00000", Black, White);
+	GUI_Text(170, 10, (uint8_t *)"x1", Black, White);
+	
+	uint32_t game_tick = ms_to_mr(50, TIMER0_FREQ, 0); 					/*Game tick of 50ms*/
+	init_timer(TIMER0, 0, 0, CONTROL_INTERRUPT | CONTROL_RESET, game_tick); /*Initialize the timer for the 50ms */
+	enable_timer(TIMER0);
 }
 /******************************************************************************
-** Function name:		draw_obstacle
-**
-** Descriptions:		Draw the enemy "Obstacle"
-**
-** parameters:			Obstacle *obstacle
-**						
-** Returned value:		None
-**
-******************************************************************************/
-void draw_obstacle(volatile Obstacle *obstacle) {
-	LCD_DrawRect(obstacle->x, obstacle->y, obstacle->w, obstacle->h, obstacle->color);
-}
-
-/******************************************************************************
-** Function name:		draw_dinosaur
+** Function name:		jump_dinosaur
 **
 ** Descriptions:		Jump the dinosaur
 **
@@ -92,25 +97,31 @@ void draw_obstacle(volatile Obstacle *obstacle) {
 ** Returned value:		None
 **
 ******************************************************************************/
-void jump_dinosaur(uint16_t high, uint16_t jumps) {
-	const float GRAVITY = +9.81f;             // m/s^2 (positive pulls up)
+void jump_dinosaur() {
+	const float GRAVITY = -25.0f;             // m/s^2 (positive pulls up)
   const float dt = 0.25f;                  // Time step (~60 FPS)
+	uint16_t old_y = 0;
 	
 	if(dino.y == dino.prevY) {
-		dino.vy = 35.0f;
+		dino.vy = 60.0f;
 	}
 	
-	if(dino.y > 0.0f || dino.vy >= 0.0f) {
-		dino.color = White;
-		draw_dinosaur(&dino);
-		dino.vy += GRAVITY * dt;
-		dino.y -= (dino.vy * dt);
-		if(dino.y < 0.0f) {
+	if(dino.y > 0.0f && dino.vy >= 0.0f) {
+		old_y = (uint16_t)dino.y;
+		dino.vy -= GRAVITY * dt;
+		dino.y -= (dino.vy * dt);								/* Implements the gravity in order to move the dinosaur up*/
+		
+		if(dino.y < 0.0f) {										 /*Avoid do go out of the display*/
 			dino.y = 0.0f;
 		}
-		dino.color = Green;
-		draw_dinosaur(&dino);
 	}
+	
+	if(old_y > (uint16_t) dino.y) {									/*Check only if the position of the dinasour it's changed*/
+		dino.color = White;
+		draw_dinosaur(&dino);
+	} 
+	dino.color = Green;	
+	draw_dinosaur(&dino);
 }
 
 /******************************************************************************
@@ -126,19 +137,23 @@ void jump_dinosaur(uint16_t high, uint16_t jumps) {
 void go_down_dinosaur() {
 	const float GRAVITY = +9.81f;             // m/s^2 (negative pulls down)
   const float dt = 0.25f;                  // Time step (~60 FPS)
-	dino.vy = 0;														// Set velocity to 0
-	if(dino.y <= dino.prevY){
-		dino.color = White;
-		draw_dinosaur(&dino);
+	uint16_t old_y = 0;
+	
+	if(dino.y < dino.prevY){
+		old_y = (uint16_t)dino.y;
 		dino.vy += GRAVITY * dt;
 		dino.y += (dino.vy * dt);
 		if(dino.y >= dino.prevY) {
 			dino.y = dino.prevY;
 			dino.vy = 0.0f;
-		}
-		dino.color = Green;
-		draw_dinosaur(&dino);
+		}	
 	}
+	if(old_y < (uint16_t) dino.y) {									/*Check only if the position of the dinasour it's changed*/
+		dino.color = White;
+		draw_dinosaur(&dino);
+	} 
+	dino.color = Green;	
+	draw_dinosaur(&dino);
 }
 
 /******************************************************************************

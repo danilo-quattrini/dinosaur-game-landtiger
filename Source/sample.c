@@ -22,29 +22,10 @@ int main(void)
 	// TouchPanel_Calibrate(); <- To calibrate the panel
 	
 	BUTTON_init();												/* Initialize the button */
-	LCD_Clear(White); 										/* Clear the screen into white */
-	
-	
-	draw_dinosaur(&dino);									/*Draw the dinosaur player */
-	draw_game_floor(230,230,0,230,Black); /* Draw the game floor in order to have a base for game*/
-	
-	
-	draw_button(10,  235, 105, 70, "ADD TIME", Black, White, Black); /* Draw buttons */
-	draw_button(125, 235, 105, 70, "STATS",  Black, White, Black);
-
-	
-	GUI_Text(10,  10, (uint8_t *)"10:00", Black, White);	 /* Write text for the time and points*/
-	GUI_Text(190, 10, (uint8_t *)"00000", Black, White);
-	
-	uint32_t game_tick = ms_to_mr(10, TIMER0_FREQ, 0); 					/*Game tick of 10ms*/
-	init_timer(TIMER0, 0, 0, CONTROL_INTERRUPT | CONTROL_RESET, game_tick);
-		
-	
-	
-	init_RIT(0x004C4B40);
+	init_RIT(0x004C4B40); /*Initialize the RIT*/
 	enable_RIT();
 	
-	
+	game_reset();
 	LPC_SC->PCON |= 0x1;									/* power-down	mode										*/
 	LPC_SC->PCON &= ~(0x2);						
 	
