@@ -60,3 +60,25 @@ void draw_button(uint16_t x, uint16_t y, uint16_t w, uint16_t h,
         GUI_Text(text_x, text_y, (uint8_t *)text, text_color, bg_color);
     }
 }
+/******************************************************************************
+** Function name:		change_time
+**
+** Descriptions:		Change the timer in order to display the new value in the UI
+**
+** parameters:			time: the new time to show in the UI
+**									
+**						
+** Returned value:		None
+**
+******************************************************************************/
+void change_time(int time) {
+		char num_str[12];
+		char label_str[24];
+		char final_str[25];
+		
+		int_to_str(time, num_str);
+		concat_strings(label_str, "Time: ", num_str);  /* e.g. "Time: 9" */
+		concat_strings(final_str, label_str, " ");     /* e.g. "Time: 9 " (clears old digit) */
+
+		GUI_Text(10, 10, (uint8_t *)final_str, Black, White);
+}

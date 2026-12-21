@@ -405,16 +405,6 @@
               <FilePath>.\sample.h</FilePath>
             </File>
             <File>
-              <FileName>functions.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\functions.c</FilePath>
-            </File>
-            <File>
-              <FileName>functions.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\functions.h</FilePath>
-            </File>
-            <File>
               <FileName>utils.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\utils.c</FilePath>
@@ -423,6 +413,16 @@
               <FileName>utils.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\utils.h</FilePath>
+            </File>
+            <File>
+              <FileName>functions.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\functions.c</FilePath>
+            </File>
+            <File>
+              <FileName>functions.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\functions.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -1202,16 +1202,6 @@
               <FilePath>.\sample.h</FilePath>
             </File>
             <File>
-              <FileName>functions.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\functions.c</FilePath>
-            </File>
-            <File>
-              <FileName>functions.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\functions.h</FilePath>
-            </File>
-            <File>
               <FileName>utils.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\utils.c</FilePath>
@@ -1220,6 +1210,16 @@
               <FileName>utils.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\utils.h</FilePath>
+            </File>
+            <File>
+              <FileName>functions.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\functions.c</FilePath>
+            </File>
+            <File>
+              <FileName>functions.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\functions.h</FilePath>
             </File>
           </Files>
         </Group>

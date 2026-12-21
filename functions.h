@@ -1,3 +1,6 @@
+#include <string.h>
+#include <stdlib.h>
+
 // Function to extract bits between indices `start` and `end` (inclusive)
 // Parameters:
 //   value  - The 32-bit value from which the bits will be extracted
@@ -14,3 +17,7 @@ unsigned short extract_bits(unsigned int value, int start, int end);
 //             - 0: least significant byte (LSB), 1: next byte, etc.
 // No return value; output is sent directly to LEDs
 void represent_on_leds(unsigned int res, int position);
+/*
+Functions to concatenate two different strings
+*/
+char* concat(const char *s1, const char *s2);

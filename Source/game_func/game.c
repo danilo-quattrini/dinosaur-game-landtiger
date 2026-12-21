@@ -79,13 +79,15 @@ void game_reset() {
 	draw_button(125, 245, 105, 60, "STATS",  Black, White, Black);
 
 	
-	GUI_Text(10,  10, (uint8_t *)"10:00", Black, White);	 /* Write text for the time and points*/
+	GUI_Text(10,  10, (uint8_t *)"Time: 10", Black, White);	 /* Write text for the time and points*/
 	GUI_Text(190, 10, (uint8_t *)"00000", Black, White);
 	GUI_Text(170, 10, (uint8_t *)"x1", Black, White);
 	
 	uint32_t game_tick = ms_to_mr(50, TIMER0_FREQ, 0); 					/*Game tick of 50ms*/
-	init_timer(TIMER0, 0, 0, CONTROL_INTERRUPT | CONTROL_RESET, game_tick); /*Initialize the timer for the 50ms */
-	enable_timer(TIMER0);
+	uint32_t game_time = ms_to_mr(500, TIMER0_FREQ, 0); 						/*Game time of 1s*/
+	init_timer(TIMER0, 0, 1, CONTROL_INTERRUPT | CONTROL_RESET, game_time);
+	init_timer(TIMER0, 0, 0, CONTROL_INTERRUPT, game_tick); /*Initialize the timer for the 50ms */
+	
 }
 /******************************************************************************
 ** Function name:		jump_dinosaur

@@ -39,7 +39,7 @@ volatile int J_down_right = 0;
 /* Variabili Globali */
 extern volatile Dino dino;
 extern volatile GameState game_state;
-extern volatile uint8_t is_k1;
+extern volatile uint8_t is_k2;
 
 int const long_press_count_1 = 0;		// => count = x / 50ms ; where x = time long press
 //int const long_press_count_2 = 0;  
@@ -62,14 +62,20 @@ void RIT_IRQHandler(void)
 	unsigned char DOWN_LEFT_activated = 0;
 	unsigned char DOWN_RIGHT_activated = 0;
 	
-	/* INT0 */
-	
+	/*
+	**	INT0
+	**
+	**	If int0 it's pressend then the game will starts and enable the timer0
+	*/
 	if(down_0 !=0) {			/* INT0 */
 		down_0++;
 		if((LPC_GPIO2->FIOPIN & (1<<10)) == 0){ /* button premuto */
 			switch(down_0) {
-				case 2:				
-					game_state = RUNNING;
+				case 2:
+					if(game_state != PAUSED) {
+						game_state = RUNNING;
+						enable_timer(TIMER0);
+					}
 					toRelease_down_0 = 1;
 					break;
 				case long_press_count_1:					
@@ -92,25 +98,39 @@ void RIT_IRQHandler(void)
 
 	///////////////////////////////////////////////////////////////////
 	
-	/* KEY1 */
-	/*
-		It's the button that will be used to make jump the dinosaur
-		in order to do that the button will call a function that's 
-		declared into the package 'game_func'.
+	/**	KEY1 
+	**		
+	** When pressed the game_state will be switched from the RUNNIG phase
+	** into the PAUSED phase where the timer0 will be disabled. 
+	** 
+	** When the game is running and the KEY1 is pressed then it will
+	** change the state of the game from RUNNIG to PAUSE and check
+	** also if the timer was enabled to disable it in order to avoid time
+	** decrementing and other game factors.
+	**
+	** If  the game was paused then it will be resumed changing its state from
+	** PAUSED to RUNNING and the timer will be enabled again.
 	*/
 	if(down_1 !=0) {			/* KEY1 */
 		down_1++;
-		if((LPC_GPIO2->FIOPIN & (1<<11)) == 0){ /* button premuto */
-			if(game_state == RUNNING) {
-				if(down_1 == 2){
-					is_k1 = 1;
+		if((LPC_GPIO2->FIOPIN & (1<<11)) == 0){ /* button premuto */	
+			if(down_1 == 2){
+				if(game_state == RUNNING) {
+					game_state = PAUSED;
+				} else if (game_state == PAUSED) {
+					game_state = RUNNING;
+				}
+				
+				if(is_timer_enabled(TIMER0) == 1){
+					disable_timer(TIMER0);
+				} else {
+					enable_timer(TIMER0);
 				}
 			}
 			toRelease_down_1=1;
 		}
 		else {	/* button released */
 			if(toRelease_down_1){
-				is_k1 = 0;
 				toRelease_down_1=0;
 			}			
 			down_1=0;	
@@ -120,23 +140,21 @@ void RIT_IRQHandler(void)
 	}	// end KEY1
 	
 	///////////////////////////////////////////////////////////////////
-	
-	/* KEY2 */
 
+	/*
+	**	KEY2
+	**
+	**	It's the button that will be used to make jump the dinosaur
+	**	in order to do that the button will call a function that's 
+	**	declared into the package 'game_func'.
+	*/
 	if(down_2 !=0) {			/* KEY2 */
 		down_2++;
 		if((LPC_GPIO2->FIOPIN & (1<<12)) == 0){ /* button premuto */
-			switch(down_2){
-				case 2:
-					// short press
-					// your code here
-					toRelease_down_2=1;
-					break;
-				case long_press_count_1:
-					// your code here (for long press)
-					break;
-				default:
-					break;
+			if(down_2 == 2) {
+				if(game_state == RUNNING) {
+					is_k2 = 1;
+				}
 			}
 		}
 		else {	/* button released */

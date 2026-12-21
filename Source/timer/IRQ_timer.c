@@ -12,9 +12,11 @@
 #include "../led/led.h"
 #include "../utils.h"
 #include "../game_func/game.h"
+#include "../GLCD/GameComponents.h"
+#include "functions.h"
 
 extern volatile Dino dino;
-volatile uint8_t is_k1 = 0;
+volatile uint8_t is_k2 = 0;
 /******************************************************************************
 ** Function name:		Timer0_IRQHandler
 **
@@ -29,7 +31,7 @@ void TIMER0_IRQHandler (void)
 	if(LPC_TIM0->IR & 1) 			 // MR0
 	{
 		if(game_state == RUNNING) {
-			if(is_k1 == 1){
+			if(is_k2 == 1){
 				jump_dinosaur();
 			}	else {
 				if(dino.y < dino.prevY) {
@@ -37,10 +39,28 @@ void TIMER0_IRQHandler (void)
 				}
 			}
 		}
-		// move_obstacle(10, 1);
 		LPC_TIM0->IR = 1;				 //clear interrupt flag
 	}
-	else if(LPC_TIM0->IR & 2){ // MR1		
+	else if(LPC_TIM0->IR & 2){ // MR1	
+		/*
+			This will be activate only if the game_stae is in mode RUNNING
+			INIT -> NOT DECREMENT -> ENABLE
+			RUNNING -> DECREMENT
+			Every 1s the interrupt will update the
+			gui text decrementing the time_left from 
+			i seconds to i - 1  seconds. This until
+			the game_time is 0.
+		
+			If time_left == 0 then
+			it will show GAME OVER for 2s and then
+			restart the game (mayber later see the stats)
+		*/
+		if(game_state == RUNNING) {
+			if(time_left > 0){
+				time_left--;
+				change_time(time_left);
+			}
+		}
 		LPC_TIM0->IR = 2;				 // clear interrupt flag 
 	}
 	else if(LPC_TIM0->IR & 4){ // MR2	

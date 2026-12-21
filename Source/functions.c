@@ -1,3 +1,4 @@
+#include "functions.h"
 // Function to extract bits between the indices `start` and `end` (inclusive)
 unsigned short extract_bits(unsigned int value, int start, int end) {
     // Ensure the `start` index is greater than or equal to `end`, 
@@ -36,4 +37,56 @@ void represent_on_leds(unsigned int res, int position) {
 
     // Output the extracted byte to the LEDs
     LED_Out(aus);
+}
+
+/* Converts an integer (e.g. 10) into a null-terminated string ("10") */
+void int_to_str(int num, char *out)
+{
+    char temp[12];  /* Enough for a 32-bit int plus sign */
+    int i = 0;
+    int j = 0;
+    unsigned int val;
+
+    if (num == 0) {
+        out[0] = '0';
+        out[1] = '\0';
+        return;
+    }
+
+    if (num < 0) {
+        out[j++] = '-';
+        val = (unsigned int)(-num);
+    } else {
+        val = (unsigned int)num;
+    }
+
+    /* Extract digits in reverse order */
+    while (val > 0U) {
+        temp[i++] = (char)('0' + (val % 10U));
+        val /= 10U;
+    }
+
+    /* Reverse them into the output buffer */
+    while (i > 0) {
+        out[j++] = temp[--i];
+    }
+    out[j] = '\0';
+}
+
+/* Joins str1 + str2 into dest (make sure dest is big enough for both + '\0') */
+void concat_strings(char *dest, const char *str1, const char *str2)
+{
+    int i = 0;
+    int j = 0;
+
+    while (str1[j] != '\0') {
+        dest[i++] = str1[j++];
+    }
+
+    j = 0;
+    while (str2[j] != '\0') {
+        dest[i++] = str2[j++];
+    }
+
+    dest[i] = '\0';
 }
