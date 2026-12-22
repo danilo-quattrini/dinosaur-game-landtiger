@@ -75,6 +75,7 @@ void RIT_IRQHandler(void)
 					if(game_state != PAUSED) {
 						game_state = RUNNING;
 						enable_timer(TIMER0);
+						enable_timer(TIMER1);
 					}
 					toRelease_down_0 = 1;
 					break;
@@ -147,6 +148,11 @@ void RIT_IRQHandler(void)
 	**	It's the button that will be used to make jump the dinosaur
 	**	in order to do that the button will call a function that's 
 	**	declared into the package 'game_func'.
+	**
+	** 	The jump should be done only 2 times, where click the button
+	**	for just once it will make jump the dinosaur only once, while
+	** 	if the button it's pressed for the second time it will make the dinosaur
+	**	jump another time.
 	*/
 	if(down_2 !=0) {			/* KEY2 */
 		down_2++;
@@ -156,10 +162,10 @@ void RIT_IRQHandler(void)
 					is_k2 = 1;
 				}
 			}
+			toRelease_down_2 = 1;
 		}
 		else {	/* button released */
 			if(toRelease_down_2){
-				//add code to manage release.
 				toRelease_down_2=0;
 			}	
 			down_2=0;		

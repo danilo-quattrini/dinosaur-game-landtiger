@@ -26,6 +26,11 @@ int main(void)
 	enable_RIT();
 	
 	game_reset();
+	uint32_t game_tick = ms_to_mr(50, TIMER0_FREQ, 0); 					/*Game tick of 5ms*/
+	uint32_t game_time = s_to_mr(1, TIMER1_FREQ, 0); 						/*Game time of 1s*/
+	init_timer(TIMER0, 0, 0, CONTROL_INTERRUPT | CONTROL_RESET, game_tick); /*Initialize the timer for the 50ms */
+	init_timer(TIMER1, 0, 0, CONTROL_INTERRUPT | CONTROL_RESET, game_time);
+
 	LPC_SC->PCON |= 0x1;									/* power-down	mode										*/
 	LPC_SC->PCON &= ~(0x2);						
 	

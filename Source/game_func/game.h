@@ -6,6 +6,10 @@
 #include "../utils.h"
 #include "../timer/timer.h"
 
+#define MAX_JUMPS      2
+#define JUMP_VELOCITY  (-18)   /* negative going up, positive going down */
+#define GRAVITY        3       /* positive = going down */
+#define CEILING_Y      30      /* limit to avoid to cover points and time */
 typedef enum {
 	INIT = 1,
 	RUNNING = 2,
@@ -14,22 +18,21 @@ typedef enum {
 } GameState;
 
 typedef struct {
-	float x;
-	float y;
-	float vx;
-	float vy;
-	uint16_t w;
-	uint16_t h;
+	int16_t x;
+	int16_t y;
+	int16_t vy;
+	int16_t w;
+	int16_t h;
 	uint8_t jumps;
-	float prevY;
+	uint16_t ground;
 	uint16_t color;
 } Dino;
 
 typedef struct {
-	uint16_t x;
-	uint16_t y;
-	uint16_t w;
-	uint16_t h;
+	int16_t x;
+	int16_t y;
+	int16_t w;
+	int16_t h;
 	uint8_t type; 	/*It defines if the obstacle is HIGH = 1 or LOW = 0 means require 2 jumps or not*/
 	uint8_t active;
 	uint16_t prevX;
@@ -46,6 +49,7 @@ extern volatile int time_left;
 extern volatile int tick_count;
 
 /*==== GAME FUNCTIONS ====*/
+void reset_dinosaur();
 void game_reset();
 void jump_dinosaur();
 void go_down_dinosaur();

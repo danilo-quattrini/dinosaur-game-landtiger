@@ -23,13 +23,13 @@ volatile GameState game_state = INIT;
 **
 ******************************************************************************/
 volatile Dino dino = {
-	.x = 10.0f,
-	.y = 190.0f,
-	.vy = 0.0f,
+	.x = 10,
+	.y = 190,
+	.vy = 0,
 	.h = 40,
 	.w = 20,
-	.prevY = 190,
-	.jumps = 0,
+	.ground = 190,
+	.jumps = MAX_JUMPS,				/* Jumps counter in order to perform at maximum 2 jumps*/
 	.color = Green
 };
 
@@ -66,11 +66,11 @@ void game_reset() {
 	score = 0;
 	time_left = 10;
 	multiplier = 1;
-	tick_count = 1;
+	tick_count = 0;
 	game_state = INIT;
 	LCD_Clear(White); 										/* Clear the screen into white */
 	
-	
+	reset_dinosaur();													/* Reset the dinosaur to its intial position*/
 	draw_dinosaur(&dino);									/*Draw the dinosaur player */
 	draw_game_floor(230,230,0,230,Black); /* Draw the game floor in order to have a base for game*/
 	
@@ -83,16 +83,31 @@ void game_reset() {
 	GUI_Text(190, 10, (uint8_t *)"00000", Black, White);
 	GUI_Text(170, 10, (uint8_t *)"x1", Black, White);
 	
-	uint32_t game_tick = ms_to_mr(50, TIMER0_FREQ, 0); 					/*Game tick of 50ms*/
-	uint32_t game_time = ms_to_mr(500, TIMER0_FREQ, 0); 						/*Game time of 1s*/
-	init_timer(TIMER0, 0, 1, CONTROL_INTERRUPT | CONTROL_RESET, game_time);
-	init_timer(TIMER0, 0, 0, CONTROL_INTERRUPT, game_tick); /*Initialize the timer for the 50ms */
-	
+}
+/******************************************************************************
+** Function name:		reset_dinosaur
+**
+** Descriptions:		Reset the dinosaur to its initial position .
+**
+** parameters:			None
+**						
+** Returned value:		None
+**
+******************************************************************************/
+void reset_dinosaur() {
+	dino.x = 10;
+	dino.y = 190;
+	dino.vy = 0;
+	dino.h = 40;
+	dino.w = 20;
+	dino.ground = 190;
+	dino.jumps = MAX_JUMPS;		/* Jumps counter in order to perform at maximum 2 jumps*/
 }
 /******************************************************************************
 ** Function name:		jump_dinosaur
 **
-** Descriptions:		Jump the dinosaur
+** Descriptions:		Jump the dinosaur in order to reach a specific height, wher
+**									the height indicates how maximux can jump the dinosaur.
 **
 ** parameters:			high, jumps
 **						
@@ -100,30 +115,10 @@ void game_reset() {
 **
 ******************************************************************************/
 void jump_dinosaur() {
-	const float GRAVITY = -25.0f;             // m/s^2 (positive pulls up)
-  const float dt = 0.25f;                  // Time step (~60 FPS)
-	uint16_t old_y = 0;
-	
-	if(dino.y == dino.prevY) {
-		dino.vy = 60.0f;
+	if(dino.jumps > 0) {
+		dino.jumps--;
+		dino.vy = JUMP_VELOCITY; /*Set velocity jump in order to make the dinosaur jump*/
 	}
-	
-	if(dino.y > 0.0f && dino.vy >= 0.0f) {
-		old_y = (uint16_t)dino.y;
-		dino.vy -= GRAVITY * dt;
-		dino.y -= (dino.vy * dt);								/* Implements the gravity in order to move the dinosaur up*/
-		
-		if(dino.y < 0.0f) {										 /*Avoid do go out of the display*/
-			dino.y = 0.0f;
-		}
-	}
-	
-	if(old_y > (uint16_t) dino.y) {									/*Check only if the position of the dinasour it's changed*/
-		dino.color = White;
-		draw_dinosaur(&dino);
-	} 
-	dino.color = Green;	
-	draw_dinosaur(&dino);
 }
 
 /******************************************************************************
@@ -137,25 +132,41 @@ void jump_dinosaur() {
 **
 ******************************************************************************/
 void go_down_dinosaur() {
-	const float GRAVITY = +9.81f;             // m/s^2 (negative pulls down)
-  const float dt = 0.25f;                  // Time step (~60 FPS)
-	uint16_t old_y = 0;
-	
-	if(dino.y < dino.prevY){
-		old_y = (uint16_t)dino.y;
-		dino.vy += GRAVITY * dt;
-		dino.y += (dino.vy * dt);
-		if(dino.y >= dino.prevY) {
-			dino.y = dino.prevY;
-			dino.vy = 0.0f;
-		}	
-	}
-	if(old_y < (uint16_t) dino.y) {									/*Check only if the position of the dinasour it's changed*/
-		dino.color = White;
-		draw_dinosaur(&dino);
-	} 
-	dino.color = Green;	
-	draw_dinosaur(&dino);
+		int16_t next_y;
+    /* Do nothing in order to avoid flikering */
+    if (dino.y == dino.ground && dino.vy == 0) {
+        return;
+    }
+
+    /* Calcola la prossima posizione senza toccare ancora dino.y */
+    next_y = (int16_t)dino.y + dino.vy;
+    dino.vy += GRAVITY;
+
+    /* Limite superiore schermo */
+    if (next_y < CEILING_Y) {
+        next_y = CEILING_Y;
+        if (dino.vy < 0) {
+            dino.vy = 0;
+        }
+    }
+
+    /* Atterraggio sul pavimento: ricarica i 2 salti */
+    if (next_y >= (int16_t)dino.ground) {
+        next_y = (int16_t)dino.ground;
+        dino.vy = 0;
+        dino.jumps = MAX_JUMPS;
+    }
+
+    /* Cancella -> Aggiorna -> Disegna SOLO se Y è cambiata davvero */
+    if (next_y != (int16_t)dino.y) {
+        dino.color = White;
+        draw_dinosaur(&dino);
+
+        dino.y = (uint16_t)next_y;
+
+        dino.color = Green;
+        draw_dinosaur(&dino);
+    }
 }
 
 /******************************************************************************
