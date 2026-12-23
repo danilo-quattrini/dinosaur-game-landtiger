@@ -18,7 +18,13 @@
 
 unsigned short AD_current;   
 unsigned short AD_last = 0xFF;     /* Last converted value               */
-
+	/**	ADC
+	**		
+	** In order to increase the speed game it's 
+	** necessary to call the ADC interrupt handler
+	** every tick of the game in order
+	** to see if there's any change from the 
+	*/
 void ADC_IRQHandler(void) {
   	
   AD_current = ((LPC_ADC->ADGDR>>4) & 0xFFF);/* Read Conversion Result             */

@@ -2,7 +2,7 @@
 #include <string.h>
 #define FONT_W  8
 #define FONT_H  16
-
+extern volatile int tick_count;
 /* Rettangolo VUOTO (solo contorno) dato angolo in alto a sinistra (x, y), larghezza w, altezza h */
 void LCD_DrawRect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t color) {
     LCD_DrawLine(x,         y,         x + w - 1, y,         color); /* Lato superiore */

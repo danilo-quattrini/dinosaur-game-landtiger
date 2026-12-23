@@ -1,4 +1,6 @@
 #include "game.h"
+#include "assets.h"
+
 volatile int score;
 volatile int multiplier;
 volatile int time_left;
@@ -23,7 +25,7 @@ volatile GameState game_state = INIT;
 **
 ******************************************************************************/
 volatile Dino dino = {
-	.x = 10,
+	.x = 20,
 	.y = 190,
 	.vy = 0,
 	.h = 40,
@@ -72,7 +74,7 @@ void game_reset() {
 	
 	reset_dinosaur();													/* Reset the dinosaur to its intial position*/
 	draw_dinosaur(&dino);									/*Draw the dinosaur player */
-	draw_game_floor(230,230,0,230,Black); /* Draw the game floor in order to have a base for game*/
+	draw_game_floor(0, FLOOR_Y, LCD_W - 1, FLOOR_Y, Black); /* Draw the game floor in order to have a base for game*/
 	
 	
 	draw_button(10,  245, 105, 60, "ADD TIME", Black, White, Black); /* Draw buttons */

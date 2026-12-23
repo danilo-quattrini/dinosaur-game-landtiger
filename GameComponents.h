@@ -9,5 +9,5 @@ void LCD_FillSquare(uint16_t x, uint16_t y, uint16_t side, uint16_t color);	/* Q
 void draw_button(uint16_t x, uint16_t y, uint16_t w, uint16_t h,
                  const char *text,
                  uint16_t border_color, uint16_t bg_color, uint16_t text_color); /* Disegna i bottoni sul display*/
-void change_time(int time_left); /*Change the timer UI in order to decrement it*/ 
+void change_time(int time_left); /*Change the timer UI in order to decrement it*/
 #endif

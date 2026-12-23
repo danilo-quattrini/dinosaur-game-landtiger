@@ -11,7 +11,8 @@
 #include "timer.h"
 #include "../led/led.h"
 #include "../utils.h"
-#include "../game_func/game.h"
+#include "game.h"
+#include "assets.h"
 #include "../GLCD/GameComponents.h"
 #include "functions.h"
 
@@ -38,6 +39,7 @@ void TIMER0_IRQHandler (void)
 				go_down_dinosaur();
 			}
 			tick_count++;
+			move_floor(tick_count);
 		}
 		LPC_TIM0->IR = 1;				 //clear interrupt flag
 	}
