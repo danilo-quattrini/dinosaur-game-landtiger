@@ -5,6 +5,7 @@ volatile int score;
 volatile int multiplier;
 volatile int time_left;
 volatile int tick_count;
+volatile int speed;
 /******************************************************************************
 ** Structure name: GameState
 **
@@ -69,6 +70,7 @@ void game_reset() {
 	time_left = 10;
 	multiplier = 1;
 	tick_count = 0;
+	speed = 1;
 	game_state = INIT;
 	LCD_Clear(White); 										/* Clear the screen into white */
 	

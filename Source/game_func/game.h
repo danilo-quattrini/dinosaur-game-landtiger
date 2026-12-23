@@ -47,6 +47,8 @@ extern volatile int score;
 extern volatile int multiplier;
 extern volatile int time_left;
 extern volatile int tick_count;
+extern volatile int speed;
+extern volatile uint32_t game_tick;
 
 /*==== GAME FUNCTIONS ====*/
 void reset_dinosaur();

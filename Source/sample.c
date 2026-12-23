@@ -10,6 +10,7 @@
 #include "button.h"
 
 extern volatile Dino dino;
+volatile uint32_t game_tick;
 #ifdef SIMULATOR
 extern uint8_t ScaleFlag; // <- ScaleFlag needs to visible in order for the emulator to find the symbol (can be placed also inside system_LPC17xx.h but since it is RO, it needs more work)
 #endif
@@ -27,7 +28,7 @@ int main(void)
 	enable_RIT();
 	
 	game_reset();
-	uint32_t game_tick = ms_to_mr(5, TIMER0_FREQ, 0); 					/*Game tick of 5ms*/
+	game_tick = ms_to_mr(5, TIMER0_FREQ, 0); 					/*Game tick of 5ms*/
 	uint32_t game_time = s_to_mr(1, TIMER1_FREQ, 0); 						/*Game time of 1s*/
 	init_timer(TIMER0, 0, 0, CONTROL_INTERRUPT | CONTROL_RESET, game_tick); /*Initialize the timer for the 50ms */
 	init_timer(TIMER1, 0, 0, CONTROL_INTERRUPT | CONTROL_RESET, game_time);
