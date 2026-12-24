@@ -76,6 +76,8 @@ void RIT_IRQHandler(void)
 						game_state = RUNNING;
 						enable_timer(TIMER0);
 						enable_timer(TIMER1);
+						enable_timer(TIMER2);
+						seed_rng(LPC_TIM1->TC);
 					}
 					toRelease_down_0 = 1;
 					break;
@@ -122,10 +124,14 @@ void RIT_IRQHandler(void)
 					game_state = RUNNING;
 				}
 				
-				if(is_timer_enabled(TIMER0) == 1){
+				if(is_timer_enabled(TIMER0) == 1 && is_timer_enabled(TIMER1) == 1 && is_timer_enabled(TIMER2) == 1){
 					disable_timer(TIMER0);
+					disable_timer(TIMER1);
+					disable_timer(TIMER2);
 				} else {
 					enable_timer(TIMER0);
+					enable_timer(TIMER1);
+					enable_timer(TIMER2);
 				}
 			}
 			toRelease_down_1=1;

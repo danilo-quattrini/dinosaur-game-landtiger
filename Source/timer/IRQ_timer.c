@@ -20,32 +20,7 @@
 extern volatile Dino dino;
 volatile uint8_t is_k2 = 0;
 volatile int target_speed = 0;
-/******************************************************************************
-** Function name:		check_game_speed
-**
-** Descriptions:		This function will check periodically the value of the 
-**									potentiometer in order to change the timer0 speed
-**
-** parameters:			None
-** Returned value:		None
-**
-******************************************************************************/
-static void check_game_speed() {
-	uint32_t game_new_speed;
-	if(target_speed != speed) {
-		if(speed == 1){
-			game_new_speed = game_tick;
-		} else if(speed == 2){
-			game_new_speed = (game_tick * 7) / 10;
-		} else if(speed == 3) {
-			game_new_speed = (game_tick * 4) / 10;
-		}
-		
-		LPC_TIM0->MR0 = game_new_speed;
-		LPC_TIM0->TC = 0;
-		target_speed = speed;
-	}
-}
+
 /******************************************************************************
 ** Function name:		Timer0_IRQHandler
 **
@@ -61,8 +36,7 @@ void TIMER0_IRQHandler (void)
 	{
 		if(game_state == RUNNING) {
 			ADC_start_conversion();
-			check_game_speed();
-			if(is_k2 == 1) {
+			if(is_k2 == 1) {					/*It will check if the button k2 it's pressed or not*/
 				is_k2 = 0;
 				jump_dinosaur();
 			} else {
@@ -70,7 +44,7 @@ void TIMER0_IRQHandler (void)
 			}
 			tick_count++;
 			move_floor(tick_count);
-			
+			update_obstacles();
 		}
 		LPC_TIM0->IR = 1;				 //clear interrupt flag
 	}
@@ -151,8 +125,8 @@ void TIMER1_IRQHandler (void)
 void TIMER2_IRQHandler (void)
 {
 	if(LPC_TIM2->IR & 1) 	   	 // MR0
-	{ 
-		// your code	
+	{
+		// your code
 		LPC_TIM2->IR = 1;				 //clear interrupt flag
 	}
 	else if(LPC_TIM2->IR & 2){ // MR1
